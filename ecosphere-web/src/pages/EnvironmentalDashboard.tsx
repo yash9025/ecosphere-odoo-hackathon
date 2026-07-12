@@ -81,7 +81,7 @@ interface GoalProgress {
 
 export default function EnvironmentalDashboard() {
   const { user } = useAuth();
-  const { socket, isConnected } = useSocket();
+  const { socket } = useSocket();
 
   // Selected department (locked for Employees / Dept Heads)
   const [selectedDeptId, setSelectedDeptId] = useState<string>('');
@@ -630,7 +630,7 @@ export default function EnvironmentalDashboard() {
                     contentStyle={{ backgroundColor: '#fff', borderColor: '#EEF3ED', borderRadius: '12px', fontSize: '12px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)' }}
                   />
                   <Bar dataKey="Emissions" radius={[4, 4, 0, 0]} barSize={32}>
-                    {emissionsBySourceData.map((entry, index) => (
+                    {emissionsBySourceData.map((_, index) => (
                       <Cell
                         key={`cell-${index}`}
                         fill={index % 2 === 0 ? 'var(--color-moss-400)' : '#3b82f6'}

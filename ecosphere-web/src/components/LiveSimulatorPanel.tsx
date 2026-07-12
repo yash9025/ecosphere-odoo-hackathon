@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Play, Square, Activity, Settings2 } from 'lucide-react';
+import { Play, Square, Activity } from 'lucide-react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
 

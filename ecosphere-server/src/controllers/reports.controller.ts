@@ -68,10 +68,10 @@ export const getDepartmentNarrative = async (
       totalEmissions30d: totalEmissions.toFixed(2),
       csrPointsEarned30d: totalCSRPoints,
       criticalHighIssues30d: criticalIssues,
-      currentTotalScore: score?.totalScore || 0,
-      envScore: score?.environmentalScore || 0,
-      socialScore: score?.socialScore || 0,
-      govScore: score?.governanceScore || 0,
+      currentTotalScore: Number(score?.totalScore || 0).toFixed(1),
+      envScore: Number(score?.environmentalScore || 0).toFixed(1),
+      socialScore: Number(score?.socialScore || 0).toFixed(1),
+      govScore: Number(score?.governanceScore || 0).toFixed(1),
     };
 
     // 3. Fallback narrative if API fails or no key
@@ -135,7 +135,8 @@ Instructions:
         cached: false
       }));
     } catch (err) {
-      console.error('LLM Generation Failed:', err);
+      console.error('LLM Generation Failed. API Key used:', apiKey ? apiKey.substring(0, 5) + '...' : 'NONE');
+      console.error('Error details:', err);
       // Fallback
       const saved = await prisma.aINarrativeCache.upsert({
         where: { departmentId },
