@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import toast from 'react-hot-toast';
+import LiveSimulatorPanel from '../components/LiveSimulatorPanel';
 
 interface OrgScore {
   environmentalScore: number;
@@ -307,6 +308,13 @@ export default function Dashboard() {
             </button>
           </div>
         </div>
+
+        {/* Live Simulator Panel (Admin Only) */}
+        {user?.role === 'Admin' && (
+          <div className="mb-8">
+            <LiveSimulatorPanel />
+          </div>
+        )}
 
         {/* Scoring & Weights Overview section */}
         {summary && (

@@ -315,7 +315,7 @@ export default function Gamification() {
               </span>
               {/* Tabs list */}
               <div className="hidden sm:flex gap-1.5 bg-gray-100 p-1 rounded-xl">
-                {(['challenges', 'leaderboard', 'badges', 'rewards'] as const).map((tab) => (
+                {(isAdminOrManager ? ['challenges', 'manage', 'leaderboard', 'badges', 'rewards'] : ['challenges', 'leaderboard', 'badges', 'rewards']).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
@@ -391,7 +391,7 @@ export default function Gamification() {
 
       {/* Mobile tabs */}
       <div className="sm:hidden flex bg-white p-2 border-b border-gray-200 justify-around">
-        {(['challenges', 'leaderboard', 'badges', 'rewards'] as const).map((tab) => (
+        {(isAdminOrManager ? ['challenges', 'manage', 'leaderboard', 'badges', 'rewards'] : ['challenges', 'leaderboard', 'badges', 'rewards']).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -407,8 +407,10 @@ export default function Gamification() {
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        {/* TAB 1: CHALLENGES KANBAN BOARD */}
-        {activeTab === 'challenges' && (
+        {/* TAB 1: CHALLENGES / MANAGE */}
+        {(activeTab === 'challenges' || activeTab === 'manage') && (() => {
+          const isManaging = activeTab === 'manage' && isAdminOrManager;
+          return (
           <div>
             <div className="flex justify-between items-center mb-6">
               <div>
@@ -416,7 +418,7 @@ export default function Gamification() {
                 <p className="text-sm text-gray-500 mt-1">Complete challenges to earn XP and save the planet. Drag and drop cards to change status.</p>
               </div>
 
-              {isAdminOrManager && (
+              {isManaging && (
                 <button
                   onClick={() => setShowCreateChallenge(!showCreateChallenge)}
                   className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center gap-2 cursor-pointer transition-all"
@@ -530,11 +532,11 @@ export default function Gamification() {
               )}
             </AnimatePresence>
 
-            {/* Kanban Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+            {/* Layout */}
+            <div className={`grid grid-cols-1 ${isManaging ? 'lg:grid-cols-4' : 'lg:grid-cols-2 max-w-4xl'} gap-6 items-start`}>
               
               {/* Column Helper */}
-              {(['DRAFT', 'ACTIVE', 'UNDER_REVIEW', 'COMPLETED'] as const).map((status) => {
+              {(isManaging ? ['DRAFT', 'ACTIVE', 'UNDER_REVIEW', 'COMPLETED'] : ['ACTIVE', 'COMPLETED']).map((status) => {
                 // Filter challenges for this column
                 const colsChallenges = challenges.filter(c => c.status === status);
                 
@@ -568,8 +570,8 @@ export default function Gamification() {
                         return (
                           <motion.div
                             key={challenge.id}
-                            draggable={isAdminOrManager}
-                            onDragStart={() => handleDragStart(challenge.id)}
+                            draggable={isManaging}
+                            onDragStart={() => isManaging && handleDragStart(challenge.id)}
                             layoutId={challenge.id}
                             className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow relative overflow-hidden"
                           >
@@ -640,7 +642,7 @@ export default function Gamification() {
                             )}
 
                             {/* Manager Actions / Transitions */}
-                            {isAdminOrManager && (
+                            {isManaging && (
                               <div className="border-t border-gray-50 pt-3 mt-1 flex justify-between gap-1">
                                 {status === 'DRAFT' && (
                                   <button
@@ -684,7 +686,8 @@ export default function Gamification() {
 
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* TAB 2: LEADERBOARD */}
         {activeTab === 'leaderboard' && (

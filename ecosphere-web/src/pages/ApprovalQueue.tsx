@@ -15,18 +15,30 @@ export default function ApprovalQueue() {
 
   const fetchQueue = async () => {
     try {
-      const res = await api.get('/social/participation/queue');
-      setQueue(res.data.data);
+      const [socialRes, challengeRes] = await Promise.all([
+        api.get('/social/participation/queue').catch(() => ({ data: { data: [] } })),
+        api.get('/gamification/challenges/participation/queue').catch(() => ({ data: { data: [] } }))
+      ]);
+
+      const socialItems = (socialRes.data.data || []).map((item: any) => ({ ...item, _type: 'SOCIAL' }));
+      const challengeItems = (challengeRes.data.data || []).map((item: any) => ({ ...item, _type: 'CHALLENGE' }));
+
+      setQueue([...socialItems, ...challengeItems]);
     } catch (err) {
       console.error(err);
     }
   };
 
-  const handleApprove = async (id: string, isApprove: boolean) => {
+  const handleApprove = async (id: string, isApprove: boolean, type: string) => {
     setProcessingId(id);
     try {
-      await api.patch(`/social/participation/${id}/approve`, { approved: isApprove });
+      if (type === 'SOCIAL') {
+        await api.patch(`/social/participation/${id}/approve`, { approved: isApprove });
+      } else {
+        await api.patch(`/gamification/challenges/participation/${id}/approve`, { approved: isApprove });
+      }
       setQueue(q => q.filter(item => item.id !== id));
+      toast.success(isApprove ? 'Participation approved!' : 'Participation rejected.');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Action failed.');
     } finally {
@@ -87,11 +99,12 @@ export default function ApprovalQueue() {
                       </div>
                     </td>
                     <td className="p-4">
-                      <p className="font-medium text-sm">{item.activity?.title}</p>
+                      <p className="font-medium text-sm">{item._type === 'SOCIAL' ? item.activity?.title : item.challenge?.title}</p>
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{item._type}</span>
                     </td>
                     <td className="p-4">
                       <span className="text-xs font-bold text-amber-500 bg-amber-50 px-2 py-1 rounded-full">
-                        +{item.activity?.xp} XP
+                        +{item._type === 'SOCIAL' ? item.activity?.xp : item.challenge?.xp} XP
                       </span>
                     </td>
                     <td className="p-4">
@@ -100,14 +113,16 @@ export default function ApprovalQueue() {
                           <FileText className="w-4 h-4" /> View Proof
                         </a>
                       ) : (
-                        <span className="text-xs text-rose-500 font-medium bg-rose-50 px-2 py-1 rounded-md">Missing Evidence</span>
+                        <span className="text-xs text-rose-500 font-medium bg-rose-50 px-2 py-1 rounded-md">
+                          {item._type === 'CHALLENGE' && !item.challenge?.evidenceRequired ? 'Not Required' : 'Missing Evidence'}
+                        </span>
                       )}
                     </td>
                     <td className="p-4">
                       <div className="flex flex-col gap-2">
                         <button
-                          onClick={() => handleApprove(item.id, true)}
-                          disabled={processingId === item.id || !item.proofUrl}
+                          onClick={() => handleApprove(item.id, true, item._type)}
+                          disabled={processingId === item.id || (!item.proofUrl && (item._type === 'SOCIAL' || item.challenge?.evidenceRequired))}
                           className="cursor-pointer w-full flex items-center justify-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors shadow-sm disabled:opacity-50"
                         >
                           {processingId === item.id ? (
@@ -119,7 +134,7 @@ export default function ApprovalQueue() {
                           )}
                         </button>
                         <button
-                          onClick={() => handleApprove(item.id, false)}
+                          onClick={() => handleApprove(item.id, false, item._type)}
                           disabled={processingId === item.id}
                           className="cursor-pointer w-full flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-rose-600 border border-slate-200 rounded-lg font-medium transition-colors shadow-sm disabled:opacity-50"
                         >
