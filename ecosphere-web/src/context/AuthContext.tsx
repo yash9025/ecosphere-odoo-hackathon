@@ -1,0 +1,79 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import api, { setupAxiosInterceptors } from '../lib/axios';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+interface AuthContextType {
+  user: User | null;
+  accessToken: string | null;
+  setAuth: (user: User, token: string) => void;
+  logout: () => void;
+  isLoading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const logout = () => {
+    setUser(null);
+    setAccessToken(null);
+    api.post('/auth/logout').catch(() => {});
+  };
+
+  useEffect(() => {
+    setupAxiosInterceptors(setAccessToken, logout);
+    
+    const initAuth = async () => {
+      try {
+        const res = await api.post('/auth/refresh');
+        const token = res.data.data.accessToken;
+        setAccessToken(token);
+        
+        // Decoding JWT to extract basic user info for context
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        setUser({ id: payload.userId, name: 'Welcome Back', email: '', role: payload.role });
+      } catch (error) {
+        // Unauthenticated, perfectly fine on initial load
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    initAuth();
+  }, []);
+
+  useEffect(() => {
+    if (accessToken) {
+      api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+    } else {
+      delete api.defaults.headers.common['Authorization'];
+    }
+  }, [accessToken]);
+
+  const setAuth = (newUser: User, token: string) => {
+    setUser(newUser);
+    setAccessToken(token);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, accessToken, setAuth, logout, isLoading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
