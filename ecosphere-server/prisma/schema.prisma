@@ -216,6 +216,7 @@ model CarbonTransaction {
   quantity         Float
   co2eCalculated   Float
   isAutoCalculated Boolean          @default(false)
+  isAnomaly        Boolean          @default(false)
 
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
@@ -353,4 +354,16 @@ model Notification {
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Settings {
+  id                      String   @id @default("default")
+  autoEmissionCalculation Boolean  @default(true)
+  evidenceRequired        Boolean  @default(true)
+  badgeAutoAward          Boolean  @default(true)
+  environmentalWeight     Float    @default(40.0)
+  socialWeight            Float    @default(30.0)
+  governanceWeight        Float    @default(30.0)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
 }

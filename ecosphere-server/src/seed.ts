@@ -6,6 +6,22 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seeding...');
 
+  // 0. Default Settings
+  console.log('Creating default Settings...');
+  await prisma.settings.upsert({
+    where: { id: 'default' },
+    update: {},
+    create: {
+      id: 'default',
+      autoEmissionCalculation: true,
+      evidenceRequired: true,
+      badgeAutoAward: true,
+      environmentalWeight: 40.0,
+      socialWeight: 30.0,
+      governanceWeight: 30.0,
+    },
+  });
+
   // 1. Categories & EmissionFactors
   console.log('Creating Categories and Emission Factors...');
   const csrCategories = [];

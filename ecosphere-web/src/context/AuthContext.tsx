@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import api, { setupAxiosInterceptors } from '../lib/axios';
 
 interface User {
@@ -6,6 +7,7 @@ interface User {
   name: string;
   email: string;
   role: string;
+  departmentId?: string | null;
 }
 
 interface AuthContextType {
@@ -40,7 +42,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         
         // Decoding JWT to extract basic user info for context
         const payload = JSON.parse(atob(token.split('.')[1]));
-        setUser({ id: payload.userId, name: 'Welcome Back', email: '', role: payload.role });
+        setUser({ id: payload.userId, name: 'Welcome Back', email: '', role: payload.role, departmentId: payload.departmentId });
       } catch (error) {
         // Unauthenticated, perfectly fine on initial load
       } finally {
