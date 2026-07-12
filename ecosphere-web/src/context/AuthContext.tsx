@@ -8,6 +8,8 @@ interface User {
   email: string;
   role: string;
   departmentId?: string | null;
+  xp?: number;
+  points?: number;
 }
 
 interface AuthContextType {

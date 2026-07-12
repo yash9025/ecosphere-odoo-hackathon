@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { calculateGovernanceScore } from '../services/scoring.service';
@@ -9,7 +9,7 @@ const prisma = new PrismaClient();
 // ESG Policies
 // ----------------------
 
-export const getPolicies = async (req: Request, res: Response) => {
+export const getPolicies = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const policies = await prisma.eSGPolicy.findMany({
       where: { status: 'ACTIVE' },
@@ -22,11 +22,11 @@ export const getPolicies = async (req: Request, res: Response) => {
     });
     res.json({ success: true, data: policies });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const createPolicy = async (req: Request, res: Response) => {
+export const createPolicy = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const { title, description, category, version } = req.body;
     const policy = await prisma.eSGPolicy.create({
@@ -34,13 +34,13 @@ export const createPolicy = async (req: Request, res: Response) => {
     });
     res.json({ success: true, data: policy });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const updatePolicy = async (req: Request, res: Response) => {
+export const updatePolicy = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { title, description, category, version } = req.body;
     const policy = await prisma.eSGPolicy.update({
       where: { id },
@@ -48,26 +48,26 @@ export const updatePolicy = async (req: Request, res: Response) => {
     });
     res.json({ success: true, data: policy });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const deletePolicy = async (req: Request, res: Response) => {
+export const deletePolicy = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const policy = await prisma.eSGPolicy.update({
       where: { id },
       data: { status: 'ARCHIVED' }
     });
     res.json({ success: true, data: policy });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const acknowledgePolicy = async (req: Request, res: Response) => {
+export const acknowledgePolicy = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const userId = req.user!.userId;
 
     const existing = await prisma.policyAcknowledgement.findFirst({
@@ -75,7 +75,8 @@ export const acknowledgePolicy = async (req: Request, res: Response) => {
     });
 
     if (existing) {
-      return res.status(400).json({ success: false, error: 'Policy already acknowledged' });
+      res.status(400).json({ success: false, error: 'Policy already acknowledged' });
+      return;
     }
 
     const ack = await prisma.policyAcknowledgement.create({
@@ -86,7 +87,6 @@ export const acknowledgePolicy = async (req: Request, res: Response) => {
       }
     });
 
-    // Recalculate score for user's department
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (user?.departmentId) {
       await calculateGovernanceScore(user.departmentId);
@@ -94,7 +94,7 @@ export const acknowledgePolicy = async (req: Request, res: Response) => {
 
     res.json({ success: true, data: ack });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
@@ -102,7 +102,7 @@ export const acknowledgePolicy = async (req: Request, res: Response) => {
 // Audits
 // ----------------------
 
-export const getAudits = async (req: Request, res: Response) => {
+export const getAudits = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const audits = await prisma.audit.findMany({
       where: { status: 'ACTIVE' },
@@ -114,21 +114,21 @@ export const getAudits = async (req: Request, res: Response) => {
     });
     res.json({ success: true, data: audits });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const createAudit = async (req: Request, res: Response) => {
+export const createAudit = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const { title, scope, dateRange } = req.body;
-    const auditorId = req.user!.userId; // Always use the logged-in user
+    const auditorId = req.user!.userId;
     const audit = await prisma.audit.create({
       data: { title, scope, auditorId, dateRange },
       include: { auditor: { select: { id: true, name: true } }, issues: true }
     });
     res.json({ success: true, data: audit });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
@@ -144,7 +144,7 @@ const issueSchema = z.object({
   dueDate: z.string().datetime({ message: "dueDate is required and must be a valid ISO datetime string" })
 });
 
-export const getComplianceIssues = async (req: Request, res: Response) => {
+export const getComplianceIssues = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const issues = await prisma.complianceIssue.findMany({
       include: {
@@ -155,11 +155,11 @@ export const getComplianceIssues = async (req: Request, res: Response) => {
     });
     res.json({ success: true, data: issues });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const createComplianceIssue = async (req: Request, res: Response) => {
+export const createComplianceIssue = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const data = issueSchema.parse(req.body);
 
@@ -173,7 +173,6 @@ export const createComplianceIssue = async (req: Request, res: Response) => {
       }
     });
 
-    // Recalculate score for owner's department
     const user = await prisma.user.findUnique({ where: { id: data.ownerId } });
     if (user?.departmentId) {
       await calculateGovernanceScore(user.departmentId);
@@ -182,23 +181,23 @@ export const createComplianceIssue = async (req: Request, res: Response) => {
     res.json({ success: true, data: issue });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ success: false, error: error.errors });
+      res.status(400).json({ success: false, error: error.issues });
+      return;
     }
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };
 
-export const updateComplianceIssueStatus = async (req: Request, res: Response) => {
+export const updateComplianceIssueStatus = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
-    const { status } = req.body; // e.g. 'ARCHIVED' or 'INACTIVE' to close it
+    const id = req.params.id as string;
+    const { status } = req.body;
 
     const issue = await prisma.complianceIssue.update({
       where: { id },
       data: { status }
     });
 
-    // Recalculate score for owner's department
     const user = await prisma.user.findUnique({ where: { id: issue.ownerId } });
     if (user?.departmentId) {
       await calculateGovernanceScore(user.departmentId);
@@ -206,6 +205,6 @@ export const updateComplianceIssueStatus = async (req: Request, res: Response) =
 
     res.json({ success: true, data: issue });
   } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+    next(error);
   }
 };

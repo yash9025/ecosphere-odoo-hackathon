@@ -44,6 +44,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (user.departmentId) {
         socketInstance.emit('join:department', user.departmentId);
       }
+      // Join the user-specific room
+      if (user.id) {
+        socketInstance.emit('join:user', user.id);
+      }
     });
 
     socketInstance.on('disconnect', () => {
@@ -58,12 +62,17 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, [user]);
 
-  // Keep room registration in sync if user.departmentId changes
+  // Keep room registration in sync if user.departmentId or user.id changes
   useEffect(() => {
-    if (socket && isConnected && user?.departmentId) {
-      socket.emit('join:department', user.departmentId);
+    if (socket && isConnected) {
+      if (user?.departmentId) {
+        socket.emit('join:department', user.departmentId);
+      }
+      if (user?.id) {
+        socket.emit('join:user', user.id);
+      }
     }
-  }, [socket, isConnected, user?.departmentId]);
+  }, [socket, isConnected, user?.departmentId, user?.id]);
 
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>

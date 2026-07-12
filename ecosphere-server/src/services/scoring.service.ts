@@ -258,3 +258,70 @@ export const calculateGovernanceScore = async (departmentId: string): Promise<an
 
   return newScore;
 };
+
+export const calculateOrgScore = async (): Promise<any> => {
+  const settings = await prisma.settings.findUnique({
+    where: { id: 'default' },
+  }) || {
+    environmentalWeight: 40.0,
+    socialWeight: 30.0,
+    governanceWeight: 30.0,
+  };
+
+  const departments = await prisma.department.findMany({
+    where: { status: 'ACTIVE' },
+    include: {
+      scores: {
+        orderBy: { calculatedAt: 'desc' },
+        take: 1,
+      },
+    },
+  });
+
+  if (departments.length === 0) {
+    return {
+      environmentalScore: 75.0,
+      socialScore: 75.0,
+      governanceScore: 80.0,
+      totalScore: 77.0,
+      weights: {
+        environmental: settings.environmentalWeight,
+        social: settings.socialWeight,
+        governance: settings.governanceWeight,
+      },
+    };
+  }
+
+  let totalE = 0;
+  let totalS = 0;
+  let totalG = 0;
+
+  departments.forEach((dept) => {
+    const lastScore = dept.scores[0];
+    totalE += lastScore ? lastScore.environmentalScore : 75.0;
+    totalS += lastScore ? lastScore.socialScore : 75.0;
+    totalG += lastScore ? lastScore.governanceScore : 80.0;
+  });
+
+  const avgE = Number((totalE / departments.length).toFixed(1));
+  const avgS = Number((totalS / departments.length).toFixed(1));
+  const avgG = Number((totalG / departments.length).toFixed(1));
+
+  const totalOrgScore = Number((
+    (avgE * settings.environmentalWeight +
+     avgS * settings.socialWeight +
+     avgG * settings.governanceWeight) / 100
+  ).toFixed(1));
+
+  return {
+    environmentalScore: avgE,
+    socialScore: avgS,
+    governanceScore: avgG,
+    totalScore: totalOrgScore,
+    weights: {
+      environmental: settings.environmentalWeight,
+      social: settings.socialWeight,
+      governance: settings.governanceWeight,
+    },
+  };
+};

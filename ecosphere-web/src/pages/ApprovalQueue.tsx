@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { ShieldAlert, Check, X, FileText, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ShieldAlert, Check, X, FileText, User, Home } from 'lucide-react';
 import api from '../lib/axios';
 import toast from 'react-hot-toast';
 
 export default function ApprovalQueue() {
+  const navigate = useNavigate();
   const [queue, setQueue] = useState<any[]>([]);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
@@ -25,7 +27,6 @@ export default function ApprovalQueue() {
     try {
       await api.patch(`/social/participation/${id}/approve`, { approved: isApprove });
       setQueue(q => q.filter(item => item.id !== id));
-      // Removing alert for snappier feel
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Action failed.');
     } finally {
@@ -45,6 +46,13 @@ export default function ApprovalQueue() {
             <h1 className="text-3xl font-bold tracking-tight">Approval Queue</h1>
             <p className="text-sm text-slate-500">Review pending CSR participation requests.</p>
           </div>
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="ml-auto flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
+          >
+            <Home className="h-4 w-4" />
+            Home
+          </button>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
