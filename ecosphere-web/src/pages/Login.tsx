@@ -40,21 +40,21 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-forest-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-moss-400/10 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl border border-white p-8 relative z-10"
+        className="w-full max-w-md bg-surface/80 backdrop-blur-xl rounded-3xl shadow-xl border border-surface-sunken p-8 relative z-10"
       >
         <div className="flex flex-col items-center mb-8">
-          <div className="h-12 w-12 bg-emerald-100 rounded-2xl flex items-center justify-center mb-4">
-            <Leaf className="h-6 w-6 text-primary" />
+          <div className="h-12 w-12 bg-canopy-100 rounded-2xl flex items-center justify-center mb-4">
+            <Leaf className="h-6 w-6 text-forest-500" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Welcome Back</h2>
-          <p className="text-gray-500 text-sm mt-1">Sign in to your Ecosphere account</p>
+          <h2 className="text-3xl font-display font-semibold text-ink tracking-tight">Welcome Back</h2>
+          <p className="text-ink-muted text-sm mt-2">Sign in to your EcoSphere account</p>
         </div>
 
         {error && (
@@ -65,23 +65,23 @@ export default function Login() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label className="block text-sm font-medium text-ink mb-1">Email</label>
             <input 
               {...register('email')}
               type="email"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white/50"
+              className="w-full px-4 py-3 rounded-xl border border-surface-sunken focus:ring-2 focus:ring-forest-500/20 focus:border-forest-500 outline-none transition-all bg-canvas text-ink"
               placeholder="you@company.com"
             />
             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label className="block text-sm font-medium text-ink mb-1">Password</label>
             <div className="relative">
               <input 
                 {...register('password')}
                 type={showPassword ? 'text' : 'password'}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white/50 pr-12"
+                className="w-full px-4 py-3 rounded-xl border border-surface-sunken focus:ring-2 focus:ring-forest-500/20 focus:border-forest-500 outline-none transition-all bg-canvas text-ink pr-12"
                 placeholder="••••••••"
               />
               <button
@@ -98,14 +98,14 @@ export default function Login() {
           <button 
             type="submit" 
             disabled={isSubmitting}
-            className="w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-primary/20"
+            className="w-full bg-forest-500 hover:bg-forest-700 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-forest-500/20 cursor-pointer"
           >
             {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Sign In'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
-          Don't have an account? <Link to="/signup" className="text-primary hover:underline font-medium">Sign up</Link>
+        <p className="text-center text-sm text-ink-muted mt-6">
+          Don't have an account? <Link to="/signup" className="text-forest-500 hover:underline font-bold">Sign up</Link>
         </p>
       </motion.div>
 

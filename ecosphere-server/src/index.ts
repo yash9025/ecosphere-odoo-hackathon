@@ -18,6 +18,8 @@ import gamificationRoutes from './routes/gamification.routes';
 import dashboardRoutes from './routes/dashboard.routes';
 import webhookRoutes from './routes/webhook.routes';
 import simulatorRoutes from './routes/simulator.routes';
+import reportsRoutes from './routes/reports.routes';
+import employeeRoutes from './routes/employee.routes';
 import { startComplianceCron } from './jobs/compliance.job';
 
 const app = express();
@@ -48,6 +50,8 @@ app.use('/api/gamification', gamificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/simulator', simulatorRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/employees', employeeRoutes);
 
 app.use(errorHandler);
 

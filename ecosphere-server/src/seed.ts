@@ -545,6 +545,91 @@ async function main() {
     ]
   });
 
+  console.log('Adding Challenge & CSR Participations...');
+  const challenges = await prisma.challenge.findMany();
+  
+  await prisma.challengeParticipation.createMany({
+    data: [
+      { employeeId: employee.id, challengeId: challenges[0].id, progress: 100, proofUrl: 'https://example.com/proof1', approvalStatus: 'APPROVED' },
+      { employeeId: employee.id, challengeId: challenges[1].id, progress: 100, proofUrl: 'https://example.com/proof2', approvalStatus: 'APPROVED' },
+      { employeeId: deptHead.id, challengeId: challenges[0].id, progress: 100, proofUrl: 'https://example.com/proof3', approvalStatus: 'APPROVED' },
+      { employeeId: deptHead.id, challengeId: challenges[2].id, progress: 100, proofUrl: 'https://example.com/proof4', approvalStatus: 'APPROVED' }
+    ]
+  });
+
+  const csrActivity = await prisma.cSRActivity.create({
+    data: {
+      title: 'Local Park Cleanup',
+      categoryId: csrCategory.id,
+      description: 'Saturday morning cleanup of the river park.',
+      date: new Date(Date.now() - 86400000 * 7),
+      departmentId: engineering.id,
+      xp: 200
+    }
+  });
+
+  await prisma.employeeParticipation.createMany({
+    data: [
+      { employeeId: employee.id, activityId: csrActivity.id, approvalStatus: 'APPROVED', completionDate: new Date() },
+      { employeeId: deptHead.id, activityId: csrActivity.id, approvalStatus: 'APPROVED', completionDate: new Date() },
+      { employeeId: admin.id, activityId: csrActivity.id, approvalStatus: 'PENDING' }
+    ]
+  });
+
+  console.log('Updating User XP and assigning badges...');
+  await prisma.user.update({
+    where: { id: employee.id },
+    data: { xp: 1250, points: 500 }
+  });
+
+  await prisma.user.update({
+    where: { id: deptHead.id },
+    data: { xp: 3400, points: 1200 }
+  });
+
+  await prisma.user.update({
+    where: { id: admin.id },
+    data: { xp: 800, points: 200 }
+  });
+
+  const badges = await prisma.badge.findMany();
+  await prisma.employeeBadge.createMany({
+    data: [
+      { employeeId: employee.id, badgeId: badges[0].id },
+      { employeeId: employee.id, badgeId: badges[1].id },
+      { employeeId: deptHead.id, badgeId: badges[0].id },
+      { employeeId: deptHead.id, badgeId: badges[1].id },
+      { employeeId: deptHead.id, badgeId: badges[2].id }
+    ]
+  });
+
+  console.log('Creating Department Scores for Dashboard Trends...');
+  const scores = [];
+  for (let i = 0; i < 6; i++) {
+    const date = new Date();
+    date.setMonth(date.getMonth() - i);
+    scores.push({
+      departmentId: engineering.id,
+      environmentalScore: 60 + Math.random() * 20,
+      socialScore: 50 + Math.random() * 30,
+      governanceScore: 70 + Math.random() * 20,
+      totalScore: 65 + Math.random() * 15,
+      calculatedAt: date
+    });
+    scores.push({
+      departmentId: hq.id,
+      environmentalScore: 80 + Math.random() * 10,
+      socialScore: 85 + Math.random() * 10,
+      governanceScore: 90 + Math.random() * 10,
+      totalScore: 85 + Math.random() * 10,
+      calculatedAt: date
+    });
+  }
+  
+  await prisma.departmentScore.createMany({
+    data: scores
+  });
+
   console.log('✅ Realistic Seeding completed successfully!');
 }
 

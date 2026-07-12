@@ -6,7 +6,6 @@ import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import toast from 'react-hot-toast';
-import SidebarLayout from '../components/SidebarLayout';
 
 const severityConfig: Record<string, { bg: string; text: string; border: string }> = {
   CRITICAL: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
@@ -105,7 +104,7 @@ export default function ComplianceIssues() {
   const canCreate = ['Admin', 'ESGManager', 'DeptHead'].includes(user?.role || '');
 
   return (
-    <SidebarLayout>
+    <div className="space-y-6">
       <div className="space-y-6 pb-10">
         {/* Back Button */}
         <div className="flex items-center gap-4">
@@ -401,6 +400,6 @@ export default function ComplianceIssues() {
           </div>
         )}
       </AnimatePresence>
-    </SidebarLayout>
+    </div>
   );
 }
