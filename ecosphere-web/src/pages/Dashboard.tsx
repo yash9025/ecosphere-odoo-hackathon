@@ -44,20 +44,30 @@ export default function Dashboard() {
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
-            <div className="p-3 bg-emerald-50 rounded-xl">
-              <Award className="h-6 w-6 text-emerald-500" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-gray-900">My Challenges</h3>
-              <p className="text-sm text-gray-500 mt-1">View your active sustainability challenges.</p>
-            </div>
-          </motion.div>
+          <motion.div onClick={() => navigate('/social')} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
+            <div className="p-3 bg-blue-50 rounded-xl">
+              <Award className="h-6 w-6 text-blue-500" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Social Impact</h3>
+                <p className="text-sm text-gray-500 mt-1">Participate in CSR activities and view metrics.</p>
+              </div>
+            </motion.div>
 
-          <RoleGuard allowedRoles={['Admin', 'ESGManager']}>
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
-              <div className="p-3 bg-blue-50 rounded-xl">
-                <Users className="h-6 w-6 text-blue-500" />
+            <motion.div onClick={() => navigate('/governance')} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.18 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
+              <div className="p-3 bg-purple-50 rounded-xl">
+                <ShieldAlert className="h-6 w-6 text-purple-500" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Governance</h3>
+                <p className="text-sm text-gray-500 mt-1">View policies, audits, and compliance issues.</p>
+              </div>
+            </motion.div>
+
+            <RoleGuard allowedRoles={['Admin', 'ESGManager']}>
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
+                <div className="p-3 bg-blue-50 rounded-xl">
+                  <Users className="h-6 w-6 text-blue-500" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">Manage Users</h3>
@@ -67,13 +77,13 @@ export default function Dashboard() {
           </RoleGuard>
 
           <RoleGuard allowedRoles={['Admin', 'ESGManager', 'DeptHead']}>
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
+            <motion.div onClick={() => navigate('/approval-queue')} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
               <div className="p-3 bg-amber-50 rounded-xl">
                 <ShieldAlert className="h-6 w-6 text-amber-500" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Compliance & Audits</h3>
-                <p className="text-sm text-gray-500 mt-1">Review department scores and issues.</p>
+                <h3 className="font-semibold text-gray-900">Approval Queue</h3>
+                <p className="text-sm text-gray-500 mt-1">Review pending CSR participations.</p>
               </div>
             </motion.div>
           </RoleGuard>

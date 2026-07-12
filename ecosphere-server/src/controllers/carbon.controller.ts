@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { createTransactionSchema } from '../validations/carbon.schema';
 import { createCarbonTransaction } from '../services/carbon.service';
+import { calculateEnvironmentalScore } from '../services/scoring.service';
 import { successResponse, errorResponse } from '../utils/responseFormat';
 
 const prisma = new PrismaClient();
@@ -139,6 +140,49 @@ export const getGoalProgress = async (
       deadline: goal.deadline,
       projection
     }));
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateGoalTarget = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const departmentId = req.params.departmentId as string;
+    const { targetValue } = req.body;
+
+    if (!targetValue || typeof targetValue !== 'number') {
+      res.status(400).json(errorResponse('targetValue is required and must be a number'));
+      return;
+    }
+
+    const goal = await prisma.environmentalGoal.findFirst({
+      where: { departmentId, status: 'ACTIVE' },
+      orderBy: { deadline: 'desc' }
+    });
+
+    if (!goal) {
+      await prisma.environmentalGoal.create({
+        data: {
+          departmentId,
+          metric: 'Total Carbon Emissions (kg CO2e)',
+          targetValue,
+          currentValue: 0,
+          deadline: new Date('2026-12-31'),
+        }
+      });
+    } else {
+      await prisma.environmentalGoal.update({
+        where: { id: goal.id },
+        data: { targetValue }
+      });
+    }
+
+    await calculateEnvironmentalScore(departmentId);
+    res.status(200).json(successResponse({ message: 'Goal target updated successfully.' }));
   } catch (error) {
     next(error);
   }

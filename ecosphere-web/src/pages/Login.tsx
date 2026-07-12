@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Leaf, Loader2, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { toast } from 'react-hot-toast';
 import api from '../lib/axios';
 
 const loginSchema = z.object({
@@ -31,6 +32,7 @@ export default function Login() {
       const res = await api.post('/auth/login', data);
       const { accessToken, user } = res.data.data;
       setAuth(user, accessToken);
+      toast.success('Successfully logged in!');
       navigate('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to login');

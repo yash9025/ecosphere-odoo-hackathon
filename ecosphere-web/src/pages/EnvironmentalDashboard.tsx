@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import toast from 'react-hot-toast';
 import {
   Leaf,
   Plus,
@@ -102,9 +103,6 @@ export default function EnvironmentalDashboard() {
   const [deptScore, setDeptScore] = useState<number | null>(null);
   const [scorePulse, setScorePulse] = useState(false);
 
-  // Live Toast Notifications
-  const [alerts, setAlerts] = useState<any[]>([]);
-
   // Filter logs state
   const [sourceTypeFilter, setSourceTypeFilter] = useState('');
 
@@ -185,14 +183,13 @@ export default function EnvironmentalDashboard() {
           setTransactions(res.data.data);
         });
 
-        // Add toast alerts
-        addAlert('score', `Environmental score updated! Current Score: ${payload.environmentalScore} (Total: ${payload.totalScore})`);
+        toast.success(`Environmental score updated! Current Score: ${payload.environmentalScore}`);
       }
     };
 
     const handleAnomalyDetected = (payload: any) => {
       if (payload.departmentId === selectedDeptId) {
-        addAlert('anomaly', `⚠️ Anomaly Warning! A statistical outlier was logged for ${payload.sourceType} (${payload.co2eCalculated} kg CO2e).`);
+        toast.error(`⚠️ Anomaly Warning! A statistical outlier was logged for ${payload.sourceType}.`);
       }
     };
 
@@ -204,14 +201,6 @@ export default function EnvironmentalDashboard() {
       socket.off('anomaly:detected', handleAnomalyDetected);
     };
   }, [socket, selectedDeptId]);
-
-  const addAlert = (type: 'score' | 'anomaly', message: string) => {
-    const id = Date.now();
-    setAlerts((prev) => [...prev, { id, type, message }]);
-    setTimeout(() => {
-      setAlerts((prev) => prev.filter((a) => a.id !== id));
-    }, 6000);
-  };
 
   // 4. Calculations & Memoizations
   const selectedFactor = useMemo(() => {
@@ -308,10 +297,9 @@ export default function EnvironmentalDashboard() {
         sourceRefId: ''
       }));
       setIsDrawerOpen(false);
-      addAlert('score', 'Transaction logged successfully!');
+      toast.success('Transaction submitted successfully!');
     } catch (err: any) {
-      console.error('Error logging transaction', err);
-      alert(err.response?.data?.error || 'Failed to submit transaction.');
+      toast.error(err.response?.data?.error || 'Failed to submit transaction.');
     } finally {
       setBtnLoading(false);
     }
@@ -372,38 +360,6 @@ export default function EnvironmentalDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         
-        {/* Dynamic Alert Banner */}
-        <AnimatePresence>
-          {alerts.map((alert) => (
-            <motion.div
-              key={alert.id}
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              className={`mb-6 p-4 rounded-xl border flex justify-between items-center shadow-lg ${
-                alert.type === 'anomaly'
-                  ? 'bg-rose-950/60 border-rose-800/80 text-rose-200'
-                  : 'bg-emerald-950/60 border-emerald-800/80 text-emerald-200'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                {alert.type === 'anomaly' ? (
-                  <AlertTriangle className="h-5 w-5 text-rose-400" />
-                ) : (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                )}
-                <span className="text-sm font-medium">{alert.message}</span>
-              </div>
-              <button
-                onClick={() => setAlerts((prev) => prev.filter((a) => a.id !== alert.id))}
-                className="p-1 hover:bg-slate-800/40 rounded-full cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-
         {/* Dashboard Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -479,7 +435,26 @@ export default function EnvironmentalDashboard() {
             <div className="mt-4">
               <div className="flex justify-between items-baseline mb-1">
                 <span className="text-2xl font-extrabold text-slate-100">{goalProgress?.progressPercent || 0}%</span>
-                <span className="text-xs text-slate-400">Target: {goalProgress?.targetValue || 0} kg</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-xs text-slate-400">Target: {goalProgress?.targetValue || 0} kg</span>
+                  <button 
+                    onClick={() => {
+                      const newTarget = prompt('Enter new Carbon Target (kg CO2e):', String(goalProgress?.targetValue || 0));
+                      if (newTarget && !isNaN(Number(newTarget))) {
+                        api.put(`/carbon-transactions/goals/${selectedDeptId}`, { targetValue: Number(newTarget) })
+                          .then(() => {
+                            toast.success('Target updated successfully');
+                            api.get(`/carbon-transactions/goals/${selectedDeptId}/progress`).then(res => setGoalProgress(res.data.data));
+                          })
+                          .catch(err => toast.error('Failed to update target'));
+                      }
+                    }}
+                    className="p-1 text-slate-500 hover:text-emerald-400 transition-all cursor-pointer"
+                    title="Edit Target"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                  </button>
+                </div>
               </div>
               <div className="w-full bg-slate-850 h-2 rounded-full overflow-hidden">
                 <div

@@ -232,6 +232,7 @@ model CSRActivity {
   departmentId String
   department   Department   @relation(fields: [departmentId], references: [id])
   status       RecordStatus @default(ACTIVE)
+  xp           Int          @default(50)
 
   participations EmployeeParticipation[]
 
