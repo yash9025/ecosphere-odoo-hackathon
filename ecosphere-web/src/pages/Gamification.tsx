@@ -318,7 +318,7 @@ export default function Gamification() {
                 {(isAdminOrManager ? ['challenges', 'manage', 'leaderboard', 'badges', 'rewards'] : ['challenges', 'leaderboard', 'badges', 'rewards']).map((tab) => (
                   <button
                     key={tab}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => setActiveTab(tab as "challenges" | "manage" | "leaderboard" | "badges" | "rewards")}
                     className={`px-4 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
                       activeTab === tab 
                         ? 'bg-white text-emerald-600 shadow-sm' 
@@ -394,7 +394,7 @@ export default function Gamification() {
         {(isAdminOrManager ? ['challenges', 'manage', 'leaderboard', 'badges', 'rewards'] : ['challenges', 'leaderboard', 'badges', 'rewards']).map((tab) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => setActiveTab(tab as "challenges" | "manage" | "leaderboard" | "badges" | "rewards")}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize ${
               activeTab === tab ? 'bg-emerald-50 text-emerald-600' : 'text-gray-500'
             }`}
