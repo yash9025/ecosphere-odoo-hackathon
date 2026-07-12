@@ -68,7 +68,7 @@ interface SettingsType {
 export default function Gamification() {
   const { user } = useAuth();
   const { socket } = useSocket();
-  const [activeTab, setActiveTab] = useState<'challenges' | 'leaderboard' | 'badges' | 'rewards'>('challenges');
+  const [activeTab, setActiveTab] = useState<'challenges' | 'manage' | 'leaderboard' | 'badges' | 'rewards'>('challenges');
 
   // Challenges State
   const [challenges, setChallenges] = useState<Challenge[]>([]);

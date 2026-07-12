@@ -4,8 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ScoreRing } from '../ui/ScoreRing';
 import { 
   Bell, Search, Menu, X, LogOut, Globe, Leaf, Users, ShieldAlert, 
-  Trophy, Settings, ShieldCheck, Activity, Award, Gift, Target,
-  MoreHorizontal, FileText, ChevronRight
+  Trophy, ShieldCheck, Activity
 } from 'lucide-react';
 import api from '../../lib/axios';
 
