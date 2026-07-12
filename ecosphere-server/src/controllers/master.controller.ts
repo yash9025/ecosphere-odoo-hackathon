@@ -49,3 +49,40 @@ export const getCategories = async (
     next(error);
   }
 };
+
+export const getSettings = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    let settings = await prisma.settings.findUnique({
+      where: { id: 'default' },
+    });
+    if (!settings) {
+      settings = await prisma.settings.create({
+        data: { id: 'default' },
+      });
+    }
+    res.status(200).json(successResponse(settings));
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateSettings = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const settings = await prisma.settings.upsert({
+      where: { id: 'default' },
+      update: req.body,
+      create: { id: 'default', ...req.body },
+    });
+    res.status(200).json(successResponse(settings));
+  } catch (error) {
+    next(error);
+  }
+};

@@ -15,8 +15,10 @@ import ESGPolicies from './pages/ESGPolicies';
 import Audits from './pages/Audits';
 import ComplianceIssues from './pages/ComplianceIssues';
 import Gamification from './pages/Gamification';
+import Passport from './pages/Passport';
 import BadgeCelebration from './components/BadgeCelebration';
 import { RoleGuard } from './components/RoleGuard';
+import { DevRoleSwitcher } from './components/DevRoleSwitcher';
 
 function App() {
   return (
@@ -25,6 +27,7 @@ function App() {
         <Router>
           <Toaster position="top-right" />
           <BadgeCelebration />
+          <DevRoleSwitcher />
           <Routes>
             <Route element={<GuestRoute />}>
               <Route path="/login" element={<Login />} />
@@ -35,6 +38,7 @@ function App() {
               <Route path="/environmental" element={<EnvironmentalDashboard />} />
               <Route path="/social" element={<SocialDashboard />} />
               <Route path="/gamification" element={<Gamification />} />
+              <Route path="/passport" element={<Passport />} />
               <Route path="/approval-queue" element={<ApprovalQueue />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/governance" element={

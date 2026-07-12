@@ -18,6 +18,7 @@ interface AuthContextType {
   setAuth: (user: User, token: string) => void;
   logout: () => void;
   isLoading: boolean;
+  DEV_setRole?: (role: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -82,8 +83,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setAccessToken(token);
   };
 
+  const DEV_setRole = (newRole: string) => {
+    if (user) {
+      setUser({ ...user, role: newRole });
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, accessToken, setAuth, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, accessToken, setAuth, logout, isLoading, DEV_setRole }}>
       {children}
     </AuthContext.Provider>
   );

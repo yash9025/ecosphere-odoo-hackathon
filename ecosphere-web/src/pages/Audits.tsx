@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-import SidebarLayout from '../components/SidebarLayout';
 
 export default function Audits() {
   const navigate = useNavigate();
@@ -50,7 +49,7 @@ export default function Audits() {
   }
 
   return (
-    <SidebarLayout>
+    <div className="space-y-6">
       <div className="space-y-6 pb-10">
         {/* Back Button */}
         <div className="flex items-center gap-4">
@@ -174,6 +173,6 @@ export default function Audits() {
           </div>
         )}
       </AnimatePresence>
-    </SidebarLayout>
+    </div>
   );
 }

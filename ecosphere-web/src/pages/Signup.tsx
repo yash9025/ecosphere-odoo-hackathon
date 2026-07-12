@@ -36,7 +36,7 @@ export default function Signup() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute top-[20%] right-[-10%] w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-[20%] right-[-10%] w-96 h-96 bg-forest-500/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-[10%] left-[-10%] w-96 h-96 bg-blue-400/20 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div 
@@ -46,7 +46,7 @@ export default function Signup() {
       >
         <div className="flex flex-col items-center mb-8">
           <div className="h-12 w-12 bg-emerald-100 rounded-2xl flex items-center justify-center mb-4">
-            <Leaf className="h-6 w-6 text-primary" />
+            <Leaf className="h-6 w-6 text-forest-500" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900">Create an Account</h2>
           <p className="text-gray-500 text-sm mt-1">Join your company's sustainability mission</p>
@@ -64,7 +64,7 @@ export default function Signup() {
             <input 
               {...register('name')}
               type="text"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white/50"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-forest-500/20 focus:border-forest-500 outline-none transition-all bg-white/50"
               placeholder="Jane Doe"
             />
             {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
@@ -75,7 +75,7 @@ export default function Signup() {
             <input 
               {...register('email')}
               type="email"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white/50"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-forest-500/20 focus:border-forest-500 outline-none transition-all bg-white/50"
               placeholder="you@company.com"
             />
             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
@@ -87,7 +87,7 @@ export default function Signup() {
               <input 
                 {...register('password')}
                 type={showPassword ? 'text' : 'password'}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-white/50 pr-12"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-forest-500/20 focus:border-forest-500 outline-none transition-all bg-white/50 pr-12"
                 placeholder="••••••••"
               />
               <button
@@ -104,14 +104,14 @@ export default function Signup() {
           <button 
             type="submit" 
             disabled={isSubmitting}
-            className="w-full bg-primary hover:bg-primary-hover text-white font-medium py-3 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-primary/20"
+            className="w-full bg-forest-500 hover:bg-forest-500-hover text-white font-medium py-3 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-forest-500/20"
           >
             {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Create Account'}
           </button>
         </form>
 
         <p className="text-center text-sm text-gray-500 mt-6">
-          Already have an account? <Link to="/login" className="text-primary hover:underline font-medium">Log in</Link>
+          Already have an account? <Link to="/login" className="text-forest-500 hover:underline font-medium">Log in</Link>
         </p>
       </motion.div>
     </div>

@@ -1,11 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #10b981;
-  --color-primary-hover: #059669;
+  --color-canvas: #F7F9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #EEF3ED;
+  --color-ink: #16241C;
+  --color-ink-muted: #55685D;
+  
+  --color-forest-900: #16352A;
+  --color-forest-700: #1B4332;
+  --color-forest-500: #2D6A4F;
+  --color-moss-400: #52B788;
+  --color-lichen-300: #95D5B2;
+  --color-canopy-100: #D8F3DC;
+  
+  --color-bark-600: #6F4E37;
+  --color-amber-600: #B5762A;
+  --color-red-600: #B3261E;
+
+  --font-display: "Fraunces", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
 }
 
 body {
-  background-color: #f3f4f6;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Base heading styles for Display font */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
 }

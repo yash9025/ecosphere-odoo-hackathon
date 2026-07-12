@@ -5,7 +5,6 @@ import { ShieldCheck, FileText, Activity, AlertTriangle, ArrowRight, Play, Check
 import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-import SidebarLayout from '../components/SidebarLayout';
 
 export default function GovernanceDashboard() {
   const navigate = useNavigate();
@@ -53,7 +52,7 @@ export default function GovernanceDashboard() {
   };
 
   return (
-    <SidebarLayout>
+    <div className="space-y-6">
       <div className="space-y-8 pb-10">
         {/* Header Section with Gradient Background */}
         <motion.div 
@@ -232,6 +231,6 @@ export default function GovernanceDashboard() {
           </div>
         </motion.div>
       </div>
-    </SidebarLayout>
+    </div>
   );
 }

@@ -298,6 +298,14 @@ model EmployeeBadge {
   @@unique([employeeId, badgeId])
 }
 
+model AINarrativeCache {
+  id           String   @id @default(uuid())
+  departmentId String   @unique
+  narrative    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 model RewardRedemption {
   id         String   @id @default(uuid())
   employeeId String
