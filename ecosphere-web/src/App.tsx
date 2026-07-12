@@ -14,6 +14,8 @@ import GovernanceDashboard from './pages/GovernanceDashboard';
 import ESGPolicies from './pages/ESGPolicies';
 import Audits from './pages/Audits';
 import ComplianceIssues from './pages/ComplianceIssues';
+import Gamification from './pages/Gamification';
+import BadgeCelebration from './components/BadgeCelebration';
 import { RoleGuard } from './components/RoleGuard';
 
 function App() {
@@ -22,6 +24,7 @@ function App() {
       <SocketProvider>
         <Router>
           <Toaster position="top-right" />
+          <BadgeCelebration />
           <Routes>
             <Route element={<GuestRoute />}>
               <Route path="/login" element={<Login />} />
@@ -31,6 +34,7 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/environmental" element={<EnvironmentalDashboard />} />
               <Route path="/social" element={<SocialDashboard />} />
+              <Route path="/gamification" element={<Gamification />} />
               <Route path="/approval-queue" element={<ApprovalQueue />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/governance" element={

@@ -34,3 +34,18 @@ export const getEmissionFactors = async (
     next(error);
   }
 };
+
+export const getCategories = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const categories = await prisma.category.findMany({
+      orderBy: { name: 'asc' },
+    });
+    res.status(200).json(successResponse(categories));
+  } catch (error) {
+    next(error);
+  }
+};

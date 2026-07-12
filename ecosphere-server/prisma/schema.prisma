@@ -1,10 +1,310 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
+model User {
+  id                      String                   @id @default(uuid())
+  name                    String
+  email                   String                   @unique
+  passwordHash            String
+  role                    Role
+  departmentId            String?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  points                  Int                      @default(0)
+  xp                      Int                      @default(0)
+  auditsConducted         Audit[]                  @relation("Auditor")
+  challengeParticipations ChallengeParticipation[]
+  assignedIssues          ComplianceIssue[]        @relation("IssueOwner")
+  headOfDepartment        Department?              @relation("DepartmentHead")
+  badges                  EmployeeBadge[]
+  participations          EmployeeParticipation[]
+  notifications           Notification[]
+  policyAcknowledgements  PolicyAcknowledgement[]
+  redemptions             RewardRedemption[]
+  department              Department?              @relation("DepartmentEmployees", fields: [departmentId], references: [id])
+}
+
+model Department {
+  id                 String              @id @default(uuid())
+  name               String
+  code               String              @unique
+  headUserId         String?             @unique
+  parentDepartmentId String?
+  employeeCount      Int                 @default(0)
+  status             RecordStatus        @default(ACTIVE)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  csrActivities      CSRActivity[]
+  transactions       CarbonTransaction[]
+  headUser           User?               @relation("DepartmentHead", fields: [headUserId], references: [id])
+  parentDepartment   Department?         @relation("DepartmentHierarchy", fields: [parentDepartmentId], references: [id])
+  childDepartments   Department[]        @relation("DepartmentHierarchy")
+  scores             DepartmentScore[]
+  goals              EnvironmentalGoal[]
+  employees          User[]              @relation("DepartmentEmployees")
+}
+
+model Category {
+  id            String        @id @default(uuid())
+  name          String
+  type          CategoryType
+  status        RecordStatus  @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  csrActivities CSRActivity[]
+  challenges    Challenge[]
+}
+
+model EmissionFactor {
+  id              String              @id @default(uuid())
+  name            String
+  sourceActivity  String
+  unit            String
+  co2eFactor      Float
+  source          DataSource
+  effectiveDate   DateTime
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  transactions    CarbonTransaction[]
+  productProfiles ProductESGProfile[]
+}
+
+model ProductESGProfile {
+  id                  String         @id @default(uuid())
+  productName         String
+  category            String
+  emissionFactorId    String
+  sustainabilityNotes String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  emissionFactor      EmissionFactor @relation(fields: [emissionFactorId], references: [id])
+}
+
+model EnvironmentalGoal {
+  id           String       @id @default(uuid())
+  departmentId String
+  metric       String
+  targetValue  Float
+  currentValue Float        @default(0)
+  deadline     DateTime
+  status       RecordStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  department   Department   @relation(fields: [departmentId], references: [id])
+}
+
+model ESGPolicy {
+  id               String                  @id @default(uuid())
+  title            String
+  description      String
+  category         String
+  version          String
+  publishedAt      DateTime?
+  status           RecordStatus            @default(ACTIVE)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  acknowledgements PolicyAcknowledgement[]
+}
+
+model Badge {
+  id              String          @id @default(uuid())
+  name            String
+  description     String
+  unlockRuleType  UnlockRuleType
+  unlockRuleValue Int
+  icon            String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  employeeBadges  EmployeeBadge[]
+}
+
+model Reward {
+  id             String             @id @default(uuid())
+  name           String
+  description    String
+  pointsRequired Int
+  stock          Int                @default(0)
+  status         RecordStatus       @default(ACTIVE)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  redemptions    RewardRedemption[]
+}
+
+model CarbonTransaction {
+  id               String           @id @default(uuid())
+  departmentId     String
+  sourceType       CarbonSourceType
+  sourceRefId      String?
+  emissionFactorId String
+  quantity         Float
+  co2eCalculated   Float
+  isAutoCalculated Boolean          @default(false)
+  isAnomaly        Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  department       Department       @relation(fields: [departmentId], references: [id])
+  emissionFactor   EmissionFactor   @relation(fields: [emissionFactorId], references: [id])
+}
+
+model CSRActivity {
+  id             String                  @id @default(uuid())
+  title          String
+  categoryId     String
+  description    String
+  date           DateTime
+  departmentId   String
+  status         RecordStatus            @default(ACTIVE)
+  xp             Int                     @default(50)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  category       Category                @relation(fields: [categoryId], references: [id])
+  department     Department              @relation(fields: [departmentId], references: [id])
+  participations EmployeeParticipation[]
+}
+
+model EmployeeParticipation {
+  id             String         @id @default(uuid())
+  employeeId     String
+  activityId     String
+  proofUrl       String?
+  approvalStatus ApprovalStatus @default(PENDING)
+  pointsEarned   Int            @default(0)
+  completionDate DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  activity       CSRActivity    @relation(fields: [activityId], references: [id])
+  employee       User           @relation(fields: [employeeId], references: [id])
+}
+
+model Challenge {
+  id               String                   @id @default(uuid())
+  title            String
+  categoryId       String
+  description      String
+  xp               Int
+  difficulty       String
+  evidenceRequired Boolean                  @default(false)
+  deadline         DateTime?
+  status           ChallengeStatus          @default(DRAFT)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  category         Category                 @relation(fields: [categoryId], references: [id])
+  participations   ChallengeParticipation[]
+}
+
+model ChallengeParticipation {
+  id             String         @id @default(uuid())
+  challengeId    String
+  employeeId     String
+  progress       Float          @default(0)
+  proofUrl       String?
+  approvalStatus ApprovalStatus @default(PENDING)
+  xpAwarded      Int            @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  challenge      Challenge      @relation(fields: [challengeId], references: [id])
+  employee       User           @relation(fields: [employeeId], references: [id])
+}
+
+model PolicyAcknowledgement {
+  id             String    @id @default(uuid())
+  policyId       String
+  employeeId     String
+  acknowledgedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  employee       User      @relation(fields: [employeeId], references: [id])
+  policy         ESGPolicy @relation(fields: [policyId], references: [id])
+}
+
+model Audit {
+  id        String            @id @default(uuid())
+  title     String
+  scope     String
+  auditorId String
+  dateRange String
+  status    RecordStatus      @default(ACTIVE)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  auditor   User              @relation("Auditor", fields: [auditorId], references: [id])
+  issues    ComplianceIssue[]
+}
+
+model ComplianceIssue {
+  id          String        @id @default(uuid())
+  auditId     String
+  severity    SeverityLevel
+  description String
+  ownerId     String
+  dueDate     DateTime
+  status      RecordStatus  @default(ACTIVE)
+  isOverdue   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  audit       Audit         @relation(fields: [auditId], references: [id])
+  owner       User          @relation("IssueOwner", fields: [ownerId], references: [id])
+}
+
+model DepartmentScore {
+  id                 String     @id @default(uuid())
+  departmentId       String
+  environmentalScore Float
+  socialScore        Float
+  governanceScore    Float
+  totalScore         Float
+  calculatedAt       DateTime   @default(now())
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  department         Department @relation(fields: [departmentId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Settings {
+  id                      String   @id @default("default")
+  autoEmissionCalculation Boolean  @default(true)
+  evidenceRequired        Boolean  @default(true)
+  badgeAutoAward          Boolean  @default(true)
+  environmentalWeight     Float    @default(40.0)
+  socialWeight            Float    @default(30.0)
+  governanceWeight        Float    @default(30.0)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model EmployeeBadge {
+  id         String   @id @default(uuid())
+  employeeId String
+  badgeId    String
+  earnedAt   DateTime @default(now())
+  badge      Badge    @relation(fields: [badgeId], references: [id])
+  employee   User     @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, badgeId])
+}
+
+model RewardRedemption {
+  id         String   @id @default(uuid())
+  employeeId String
+  rewardId   String
+  redeemedAt DateTime @default(now())
+  employee   User     @relation(fields: [employeeId], references: [id])
+  reward     Reward   @relation(fields: [rewardId], references: [id])
 }
 
 enum Role {
@@ -64,307 +364,4 @@ enum SeverityLevel {
   MEDIUM
   HIGH
   CRITICAL
-}
-
-model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role
-  departmentId String?
-  department   Department? @relation("DepartmentEmployees", fields: [departmentId], references: [id])
-  headOfDepartment Department? @relation("DepartmentHead")
-
-  participations EmployeeParticipation[]
-  challengeParticipations ChallengeParticipation[]
-  policyAcknowledgements PolicyAcknowledgement[]
-  assignedIssues ComplianceIssue[] @relation("IssueOwner")
-  auditsConducted Audit[] @relation("Auditor")
-  notifications Notification[]
-
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-}
-
-model Department {
-  id                 String   @id @default(uuid())
-  name               String
-  code               String   @unique
-  headUserId         String?  @unique
-  headUser           User?    @relation("DepartmentHead", fields: [headUserId], references: [id])
-  
-  parentDepartmentId String?
-  parentDepartment   Department? @relation("DepartmentHierarchy", fields: [parentDepartmentId], references: [id])
-  childDepartments   Department[] @relation("DepartmentHierarchy")
-
-  employees          User[]   @relation("DepartmentEmployees")
-  employeeCount      Int      @default(0)
-  status             RecordStatus @default(ACTIVE)
-
-  goals              EnvironmentalGoal[]
-  transactions       CarbonTransaction[]
-  csrActivities      CSRActivity[]
-  scores             DepartmentScore[]
-
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-}
-
-model Category {
-  id        String       @id @default(uuid())
-  name      String
-  type      CategoryType
-  status    RecordStatus @default(ACTIVE)
-
-  csrActivities CSRActivity[]
-  challenges    Challenge[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model EmissionFactor {
-  id             String     @id @default(uuid())
-  name           String
-  sourceActivity String
-  unit           String
-  co2eFactor     Float
-  source         DataSource
-  effectiveDate  DateTime
-  
-  productProfiles ProductESGProfile[]
-  transactions    CarbonTransaction[]
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-}
-
-model ProductESGProfile {
-  id                 String         @id @default(uuid())
-  productName        String
-  category           String
-  emissionFactorId   String
-  emissionFactor     EmissionFactor @relation(fields: [emissionFactorId], references: [id])
-  sustainabilityNotes String?
-
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
-}
-
-model EnvironmentalGoal {
-  id           String       @id @default(uuid())
-  departmentId String
-  department   Department   @relation(fields: [departmentId], references: [id])
-  metric       String
-  targetValue  Float
-  currentValue Float        @default(0)
-  deadline     DateTime
-  status       RecordStatus @default(ACTIVE)
-
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-}
-
-model ESGPolicy {
-  id              String       @id @default(uuid())
-  title           String
-  description     String
-  category        String
-  version         String
-  publishedAt     DateTime?
-  status          RecordStatus @default(ACTIVE)
-
-  acknowledgements PolicyAcknowledgement[]
-
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-}
-
-model Badge {
-  id              String         @id @default(uuid())
-  name            String
-  description     String
-  unlockRuleType  UnlockRuleType
-  unlockRuleValue Int
-  icon            String
-
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-}
-
-model Reward {
-  id             String       @id @default(uuid())
-  name           String
-  description    String
-  pointsRequired Int
-  stock          Int          @default(0)
-  status         RecordStatus @default(ACTIVE)
-
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-}
-
-model CarbonTransaction {
-  id               String           @id @default(uuid())
-  departmentId     String
-  department       Department       @relation(fields: [departmentId], references: [id])
-  sourceType       CarbonSourceType
-  sourceRefId      String?
-  emissionFactorId String
-  emissionFactor   EmissionFactor   @relation(fields: [emissionFactorId], references: [id])
-  quantity         Float
-  co2eCalculated   Float
-  isAutoCalculated Boolean          @default(false)
-  isAnomaly        Boolean          @default(false)
-
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-}
-
-model CSRActivity {
-  id           String       @id @default(uuid())
-  title        String
-  categoryId   String
-  category     Category     @relation(fields: [categoryId], references: [id])
-  description  String
-  date         DateTime
-  departmentId String
-  department   Department   @relation(fields: [departmentId], references: [id])
-  status       RecordStatus @default(ACTIVE)
-  xp           Int          @default(50)
-
-  participations EmployeeParticipation[]
-
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-}
-
-model EmployeeParticipation {
-  id             String         @id @default(uuid())
-  employeeId     String
-  employee       User           @relation(fields: [employeeId], references: [id])
-  activityId     String
-  activity       CSRActivity    @relation(fields: [activityId], references: [id])
-  proofUrl       String?
-  approvalStatus ApprovalStatus @default(PENDING)
-  pointsEarned   Int            @default(0)
-  completionDate DateTime?
-
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-}
-
-model Challenge {
-  id               String          @id @default(uuid())
-  title            String
-  categoryId       String
-  category         Category        @relation(fields: [categoryId], references: [id])
-  description      String
-  xp               Int
-  difficulty       String
-  evidenceRequired Boolean         @default(false)
-  deadline         DateTime?
-  status           ChallengeStatus @default(DRAFT)
-
-  participations   ChallengeParticipation[]
-
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-}
-
-model ChallengeParticipation {
-  id             String         @id @default(uuid())
-  challengeId    String
-  challenge      Challenge      @relation(fields: [challengeId], references: [id])
-  employeeId     String
-  employee       User           @relation(fields: [employeeId], references: [id])
-  progress       Float          @default(0)
-  proofUrl       String?
-  approvalStatus ApprovalStatus @default(PENDING)
-  xpAwarded      Int            @default(0)
-
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-}
-
-model PolicyAcknowledgement {
-  id             String    @id @default(uuid())
-  policyId       String
-  policy         ESGPolicy @relation(fields: [policyId], references: [id])
-  employeeId     String
-  employee       User      @relation(fields: [employeeId], references: [id])
-  acknowledgedAt DateTime?
-
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-}
-
-model Audit {
-  id         String       @id @default(uuid())
-  title      String
-  scope      String
-  auditorId  String
-  auditor    User         @relation("Auditor", fields: [auditorId], references: [id])
-  dateRange  String
-  status     RecordStatus @default(ACTIVE)
-
-  issues     ComplianceIssue[]
-
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
-}
-
-model ComplianceIssue {
-  id          String        @id @default(uuid())
-  auditId     String
-  audit       Audit         @relation(fields: [auditId], references: [id])
-  severity    SeverityLevel
-  description String
-  ownerId     String
-  owner       User          @relation("IssueOwner", fields: [ownerId], references: [id])
-  dueDate     DateTime
-  status      RecordStatus  @default(ACTIVE)
-  isOverdue   Boolean       @default(false)
-
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-}
-
-model DepartmentScore {
-  id                 String     @id @default(uuid())
-  departmentId       String
-  department         Department @relation(fields: [departmentId], references: [id])
-  environmentalScore Float
-  socialScore        Float
-  governanceScore    Float
-  totalScore         Float
-  calculatedAt       DateTime   @default(now())
-
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
-}
-
-model Notification {
-  id        String   @id @default(uuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  type      String
-  message   String
-  isRead    Boolean  @default(false)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Settings {
-  id                      String   @id @default("default")
-  autoEmissionCalculation Boolean  @default(true)
-  evidenceRequired        Boolean  @default(true)
-  badgeAutoAward          Boolean  @default(true)
-  environmentalWeight     Float    @default(40.0)
-  socialWeight            Float    @default(30.0)
-  governanceWeight        Float    @default(30.0)
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
 }

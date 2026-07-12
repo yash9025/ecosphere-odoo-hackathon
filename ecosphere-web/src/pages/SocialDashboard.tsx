@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../lib/axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Upload, X, ShieldAlert, Award, TrendingUp } from 'lucide-react';
+import { Users, Upload, X, ShieldAlert, Award, TrendingUp, Home } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis } from 'recharts';
 import { useNavigate } from 'react-router-dom';
@@ -112,15 +112,24 @@ export default function SocialDashboard() {
             <h1 className="text-3xl font-bold text-white tracking-tight">Social Dashboard</h1>
             <p className="text-sm text-slate-400">CSR Activities, Diversity Metrics, and Social Impact.</p>
           </div>
-          {(user?.role === 'Admin' || user?.role === 'ESGManager') && (
+          <div className="ml-auto flex items-center gap-3">
+            {(user?.role === 'Admin' || user?.role === 'ESGManager') && (
+              <button
+                onClick={() => navigate('/approval-queue')}
+                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-500 hover:bg-indigo-400 text-white rounded-xl shadow-md transition-colors border border-indigo-400 font-semibold cursor-pointer"
+              >
+                <ShieldAlert className="w-5 h-5" />
+                Approval Queue
+              </button>
+            )}
             <button
-              onClick={() => navigate('/approval-queue')}
-              className="ml-auto flex items-center gap-2 px-5 py-2.5 bg-indigo-500 hover:bg-indigo-400 text-white rounded-xl shadow-md transition-colors border border-indigo-400 font-semibold"
+              onClick={() => navigate('/dashboard')}
+              className="flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
             >
-              <ShieldAlert className="w-5 h-5" />
-              Manage Approval Queue
+              <Home className="w-4 h-4" />
+              Home
             </button>
-          )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -149,7 +158,7 @@ export default function SocialDashboard() {
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie data={genderData} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={5} dataKey="value">
-                      {genderData.map((entry, index) => (
+                      {genderData.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import {
   Leaf,
   Plus,
@@ -12,9 +13,9 @@ import {
   Car,
   TreeDeciduous,
   AlertTriangle,
-  CheckCircle2,
   X,
-  Sparkles
+  Sparkles,
+  Home
 } from 'lucide-react';
 import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
@@ -78,6 +79,7 @@ interface GoalProgress {
 export default function EnvironmentalDashboard() {
   const { user } = useAuth();
   const { socket, isConnected } = useSocket();
+  const navigate = useNavigate();
 
   // Selected department (locked for Employees / Dept Heads)
   const [selectedDeptId, setSelectedDeptId] = useState<string>('');
@@ -353,6 +355,15 @@ export default function EnvironmentalDashboard() {
                 🏢 {departments.find((d) => d.id === selectedDeptId)?.name}
               </div>
             )}
+
+            {/* Home Button */}
+            <button
+              onClick={() => navigate('/dashboard')}
+              className="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
+            >
+              <Home className="h-4 w-4" />
+              Home
+            </button>
           </div>
         </div>
       </nav>
@@ -446,7 +457,7 @@ export default function EnvironmentalDashboard() {
                             toast.success('Target updated successfully');
                             api.get(`/carbon-transactions/goals/${selectedDeptId}/progress`).then(res => setGoalProgress(res.data.data));
                           })
-                          .catch(err => toast.error('Failed to update target'));
+                          .catch(() => toast.error('Failed to update target'));
                       }
                     }}
                     className="p-1 text-slate-500 hover:text-emerald-400 transition-all cursor-pointer"

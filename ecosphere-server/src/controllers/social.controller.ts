@@ -2,16 +2,13 @@ import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { successResponse, errorResponse } from '../utils/responseFormat';
 import { calculateSocialScore } from '../services/scoring.service';
-import { getIO } from '../sockets/socket';
+import { awardXP } from '../services/gamification.service';
 import fs from 'fs';
 
 const prisma = new PrismaClient();
 
 export const getDiversityMetrics = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const departmentId = req.query.departmentId as string;
-    
-    // Mock robust, realistic aggregations for hackathon demo
     const mockedMetrics = {
       gender: {
         Male: 52,
@@ -61,7 +58,7 @@ export const createActivity = async (req: Request, res: Response, next: NextFunc
         description,
         date: new Date(date),
         departmentId,
-        xp: xp || 50
+        xp: xp ? Number(xp) : 50
       },
       include: { category: true }
     });
@@ -73,7 +70,7 @@ export const createActivity = async (req: Request, res: Response, next: NextFunc
 
 export const updateActivity = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { title, description, date, xp } = req.body;
     const activity = await prisma.cSRActivity.update({
       where: { id },
@@ -81,7 +78,7 @@ export const updateActivity = async (req: Request, res: Response, next: NextFunc
         title,
         description,
         date: date ? new Date(date) : undefined,
-        xp
+        xp: xp ? Number(xp) : undefined
       }
     });
     res.status(200).json(successResponse(activity));
@@ -92,7 +89,7 @@ export const updateActivity = async (req: Request, res: Response, next: NextFunc
 
 export const deleteActivity = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     await prisma.cSRActivity.update({
       where: { id },
       data: { status: 'ARCHIVED' }
@@ -114,9 +111,9 @@ export const participate = async (req: Request, res: Response, next: NextFunctio
     }
 
     let proofUrl = null;
-    if (req.file) {
-      // Path relative to server root, to be served via express.static
-      proofUrl = `/api/social/uploads/${req.file.filename}`;
+    const file = (req as any).file;
+    if (file) {
+      proofUrl = `/api/social/uploads/${file.filename}`;
     }
 
     const participation = await prisma.employeeParticipation.create({
@@ -130,7 +127,8 @@ export const participate = async (req: Request, res: Response, next: NextFunctio
 
     res.status(201).json(successResponse(participation));
   } catch (error) {
-    if (req.file) fs.unlinkSync(req.file.path);
+    const file = (req as any).file;
+    if (file) fs.unlinkSync(file.path);
     next(error);
   }
 };
@@ -152,7 +150,7 @@ export const getParticipationQueue = async (req: Request, res: Response, next: N
 
 export const approveParticipation = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { approved } = req.body;
 
     const participation = await prisma.employeeParticipation.findUnique({
@@ -184,19 +182,11 @@ export const approveParticipation = async (req: Request, res: Response, next: Ne
         include: { employee: true }
       });
 
-      // Recalculate Social Score for the employee's department
       if (participation.employee.departmentId) {
         await calculateSocialScore(participation.employee.departmentId);
       }
 
-      // Emit socket event
-      const io = getIO();
-      io.emit('xp:awarded', {
-        employeeId: updated.employeeId,
-        employeeName: updated.employee.name,
-        xpAwarded: xpToAward,
-        activityTitle: participation.activity.title
-      });
+      await awardXP(updated.employeeId, xpToAward);
 
       res.status(200).json(successResponse(updated));
     } else {

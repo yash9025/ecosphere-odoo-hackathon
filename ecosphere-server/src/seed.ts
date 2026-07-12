@@ -5,6 +5,30 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Starting realistic database seeding...');
+  console.log('DATABASE_URL:', process.env.DATABASE_URL);
+
+  console.log('Cleaning up existing database records...');
+  await prisma.notification.deleteMany({});
+  await prisma.policyAcknowledgement.deleteMany({});
+  await prisma.complianceIssue.deleteMany({});
+  await prisma.audit.deleteMany({});
+  await prisma.eSGPolicy.deleteMany({});
+  await prisma.employeeParticipation.deleteMany({});
+  await prisma.cSRActivity.deleteMany({});
+  await prisma.challengeParticipation.deleteMany({});
+  await prisma.challenge.deleteMany({});
+  await prisma.employeeBadge.deleteMany({});
+  await prisma.badge.deleteMany({});
+  await prisma.rewardRedemption.deleteMany({});
+  await prisma.reward.deleteMany({});
+  await prisma.departmentScore.deleteMany({});
+  await prisma.environmentalGoal.deleteMany({});
+  await prisma.carbonTransaction.deleteMany({});
+  await prisma.productESGProfile.deleteMany({});
+  await prisma.user.deleteMany({});
+  await prisma.department.deleteMany({});
+  await prisma.category.deleteMany({});
+  await prisma.emissionFactor.deleteMany({});
 
   // 0. Default Settings
   console.log('Creating default Settings...');
@@ -413,6 +437,114 @@ async function main() {
       isOverdue: false
     }
   });
+
+  // 8. Gamification Seeding (Badges, Rewards, Challenges)
+  console.log('Creating Badges...');
+  await prisma.badge.createMany({
+    data: [
+      {
+        name: 'Green Pioneer',
+        description: 'Earned by reaching 100 XP',
+        unlockRuleType: UnlockRuleType.XP_THRESHOLD,
+        unlockRuleValue: 100,
+        icon: 'Leaf'
+      },
+      {
+        name: 'Eco Champion',
+        description: 'Earned by reaching 500 XP',
+        unlockRuleType: UnlockRuleType.XP_THRESHOLD,
+        unlockRuleValue: 500,
+        icon: 'Sparkles'
+      },
+      {
+        name: 'Carbon Buster',
+        description: 'Completed 3 sustainability challenges',
+        unlockRuleType: UnlockRuleType.CHALLENGE_COUNT,
+        unlockRuleValue: 3,
+        icon: 'Zap'
+      },
+      {
+        name: 'Policy Guardian',
+        description: 'Acknowledged all core ESG policies',
+        unlockRuleType: UnlockRuleType.CUSTOM,
+        unlockRuleValue: 0,
+        icon: 'CheckCircle2'
+      }
+    ]
+  });
+
+  console.log('Creating Rewards...');
+  await prisma.reward.createMany({
+    data: [
+      {
+        name: 'Eco Coffee Mug',
+        description: 'Reusable double-walled bamboo travel mug.',
+        pointsRequired: 50,
+        stock: 12
+      },
+      {
+        name: 'Organic Cotton Tote Bag',
+        description: 'Sturdy shopper tote printed with eco-friendly ink.',
+        pointsRequired: 30,
+        stock: 25
+      },
+      {
+        name: 'Solar Power Bank',
+        description: '10,000mAh solar charging backup power bank.',
+        pointsRequired: 200,
+        stock: 4
+      },
+      {
+        name: 'Tree Planting Certificate',
+        description: 'We will plant a mature native tree in your name.',
+        pointsRequired: 100,
+        stock: 100
+      }
+    ]
+  });
+
+  console.log('Creating Challenges...');
+  await prisma.challenge.createMany({
+    data: [
+      {
+        title: 'Zero Paper Week',
+        categoryId: challengeCategory.id,
+        description: 'Use digital alternatives for all documentation, slides, and notes for 7 days straight.',
+        xp: 50,
+        difficulty: 'Medium',
+        evidenceRequired: false,
+        status: ChallengeStatus.ACTIVE
+      },
+      {
+        title: 'Carpool or Bike to Work',
+        categoryId: challengeCategory.id,
+        description: 'Reduce your commute carbon footprint by carpooling or biking at least 3 times this week.',
+        xp: 100,
+        difficulty: 'Hard',
+        evidenceRequired: true,
+        status: ChallengeStatus.ACTIVE
+      },
+      {
+        title: 'Standby Power Audit',
+        categoryId: challengeCategory.id,
+        description: 'Identify and unplug vampire energy sources at your desk/facility before leaving for the weekend.',
+        xp: 30,
+        difficulty: 'Easy',
+        evidenceRequired: false,
+        status: ChallengeStatus.ACTIVE
+      },
+      {
+        title: 'Facility Solar Proposal',
+        categoryId: challengeCategory.id,
+        description: 'Draft a layout recommendation for active solar arrays in the facility parking lot.',
+        xp: 200,
+        difficulty: 'Hard',
+        evidenceRequired: true,
+        status: ChallengeStatus.DRAFT
+      }
+    ]
+  });
+
   console.log('✅ Realistic Seeding completed successfully!');
 }
 
