@@ -47,7 +47,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
       return res.status(401).json(errorResponse('Invalid email or password'));
     }
 
-    const payload = { userId: user.id, role: user.role };
+    const payload = { userId: user.id, role: user.role, departmentId: user.departmentId };
     
     const accessToken = jwt.sign(payload, env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
     const refreshToken = jwt.sign(payload, env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
@@ -59,7 +59,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    return res.status(200).json(successResponse({ accessToken, user: { id: user.id, name: user.name, email: user.email, role: user.role } }));
+    return res.status(200).json(successResponse({ accessToken, user: { id: user.id, name: user.name, email: user.email, role: user.role, departmentId: user.departmentId } }));
   } catch (error) {
     next(error);
   }
@@ -81,7 +81,7 @@ export const refresh = async (req: Request, res: Response, next: NextFunction) =
         return res.status(401).json(errorResponse('User no longer exists'));
       }
 
-      const payload = { userId: user.id, role: user.role };
+      const payload = { userId: user.id, role: user.role, departmentId: user.departmentId };
       const newAccessToken = jwt.sign(payload, env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
 
       return res.status(200).json(successResponse({ accessToken: newAccessToken }));

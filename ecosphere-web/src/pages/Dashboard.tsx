@@ -2,9 +2,11 @@ import { useAuth } from '../context/AuthContext';
 import { LogOut, Leaf, Users, ShieldAlert, Award } from 'lucide-react';
 import { RoleGuard } from '../components/RoleGuard';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 font-sans">
@@ -31,8 +33,18 @@ export default function Dashboard() {
           <p className="text-gray-500 mt-2">Manage your environmental impact and CSR activities.</p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <motion.div onClick={() => navigate('/environmental')} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
+            <div className="p-3 bg-emerald-50 rounded-xl">
+              <Leaf className="h-6 w-6 text-emerald-500" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">Carbon Accounting</h3>
+              <p className="text-sm text-gray-500 mt-1">Monitor real-time carbon transactions and emissions.</p>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-start gap-4 hover:shadow-md transition-shadow cursor-pointer">
             <div className="p-3 bg-emerald-50 rounded-xl">
               <Award className="h-6 w-6 text-emerald-500" />
             </div>
