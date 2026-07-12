@@ -16,6 +16,8 @@ import socialRoutes from './routes/social.routes';
 import governanceRoutes from './routes/governance.routes';
 import gamificationRoutes from './routes/gamification.routes';
 import dashboardRoutes from './routes/dashboard.routes';
+import webhookRoutes from './routes/webhook.routes';
+import simulatorRoutes from './routes/simulator.routes';
 import { startComplianceCron } from './jobs/compliance.job';
 
 const app = express();
@@ -44,6 +46,8 @@ app.use('/api', masterRoutes);
 app.use('/api/governance', governanceRoutes);
 app.use('/api/gamification', gamificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/webhooks', webhookRoutes);
+app.use('/api/simulator', simulatorRoutes);
 
 app.use(errorHandler);
 
