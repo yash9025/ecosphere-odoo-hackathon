@@ -2,6 +2,7 @@
   <h1>🌍 EcoSphere</h1>
   <p><strong>Enterprise ESG Management & Gamification Platform</strong></p>
   <p><em>Turning Corporate Sustainability from a Compliance Burden into a Competitive Advantage.</em></p>
+  <p>🚀 <strong>Live Demo:</strong> <a href="https://ecosphere-odoo-hackathon-frontend.onrender.com">https://ecosphere-odoo-hackathon-frontend.onrender.com</a></p>
 </div>
 
 ---
