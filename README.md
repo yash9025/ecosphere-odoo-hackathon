@@ -1,5 +1,4 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/globe-2.svg" alt="EcoSphere Logo" width="80" height="80">
   <h1>🌍 EcoSphere</h1>
   <p><strong>Enterprise ESG Management & Gamification Platform</strong></p>
   <p><em>Turning Corporate Sustainability from a Compliance Burden into a Competitive Advantage.</em></p>
