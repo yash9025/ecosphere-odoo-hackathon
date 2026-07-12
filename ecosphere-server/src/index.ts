@@ -12,6 +12,9 @@ import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
 import carbonRoutes from './routes/carbon.routes';
 import masterRoutes from './routes/master.routes';
+import socialRoutes from './routes/social.routes';
+import governanceRoutes from './routes/governance.routes';
+import { startComplianceCron } from './jobs/compliance.job';
 
 const app = express();
 const httpServer = createServer(app);
@@ -34,11 +37,16 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/carbon-transactions', carbonRoutes);
+app.use('/api/social', socialRoutes);
 app.use('/api', masterRoutes);
+app.use('/api/governance', governanceRoutes);
 
 app.use(errorHandler);
 
 const PORT = env.PORT || 3000;
+
+// Start automated jobs
+startComplianceCron();
 
 httpServer.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);

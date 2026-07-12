@@ -1,10 +1,10 @@
 import { PrismaClient, Role, CategoryType, DataSource, UnlockRuleType, CarbonSourceType, ChallengeStatus } from '@prisma/client';
-import { faker } from '@faker-js/faker';
+import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting database seeding...');
+  console.log('🌱 Starting realistic database seeding...');
 
   // 0. Default Settings
   console.log('Creating default Settings...');
@@ -24,46 +24,21 @@ async function main() {
 
   // 1. Categories & EmissionFactors
   console.log('Creating Categories and Emission Factors...');
-  const csrCategories = [];
-  for (let i = 0; i < 10; i++) {
-    csrCategories.push(
-      await prisma.category.create({
-        data: {
-          name: faker.company.catchPhrase(),
-          type: CategoryType.CSR_ACTIVITY,
-        },
-      })
-    );
-  }
-
-  const challengeCategories = [];
-  for (let i = 0; i < 10; i++) {
-    challengeCategories.push(
-      await prisma.category.create({
-        data: {
-          name: faker.commerce.department() + ' Challenge',
-          type: CategoryType.CHALLENGE,
-        },
-      })
-    );
-  }
+  const csrCategory = await prisma.category.create({
+    data: { name: 'Community Outreach', type: CategoryType.CSR_ACTIVITY }
+  });
+  
+  const challengeCategory = await prisma.category.create({
+    data: { name: 'Energy Reduction Challenge', type: CategoryType.CHALLENGE }
+  });
 
   const emissionFactorsData = [
-    { name: 'Diesel Fuel (DEFRA 2024)', sourceActivity: 'Mobile Combustion', unit: 'litres', co2eFactor: 2.68 },
-    { name: 'Petrol (DEFRA 2024)', sourceActivity: 'Mobile Combustion', unit: 'litres', co2eFactor: 2.31 },
-    { name: 'Grid Electricity (DEFRA 2024)', sourceActivity: 'Purchased Electricity', unit: 'kWh', co2eFactor: 0.23 },
-    { name: 'Steel Manufacturing (DEFRA 2024)', sourceActivity: 'Manufacturing', unit: 'tonnes', co2eFactor: 1.85 },
-    { name: 'Paper (DEFRA 2024)', sourceActivity: 'Purchased Goods', unit: 'tonnes', co2eFactor: 0.95 },
-    { name: 'Air Travel - Short Haul (DEFRA 2024)', sourceActivity: 'Business Travel', unit: 'passenger.km', co2eFactor: 0.15 },
-    { name: 'Air Travel - Long Haul (DEFRA 2024)', sourceActivity: 'Business Travel', unit: 'passenger.km', co2eFactor: 0.19 },
-    { name: 'Road Freight - HGV (DEFRA 2024)', sourceActivity: 'Upstream Transport', unit: 'tonne.km', co2eFactor: 0.11 },
-    { name: 'Road Freight - Van (DEFRA 2024)', sourceActivity: 'Upstream Transport', unit: 'tonne.km', co2eFactor: 0.25 },
-    { name: 'Natural Gas (DEFRA 2024)', sourceActivity: 'Stationary Combustion', unit: 'kWh', co2eFactor: 0.18 },
-    { name: 'Water Supply (DEFRA 2024)', sourceActivity: 'Water Supply', unit: 'cubic metres', co2eFactor: 0.34 },
-    { name: 'Water Treatment (DEFRA 2024)', sourceActivity: 'Water Treatment', unit: 'cubic metres', co2eFactor: 0.71 },
-    { name: 'Waste - Landfill (DEFRA 2024)', sourceActivity: 'Waste Disposal', unit: 'tonnes', co2eFactor: 467.05 },
-    { name: 'Waste - Recycling (DEFRA 2024)', sourceActivity: 'Waste Disposal', unit: 'tonnes', co2eFactor: 21.32 },
-    { name: 'IT Equipment (DEFRA 2024)', sourceActivity: 'Capital Goods', unit: 'kg', co2eFactor: 25.10 },
+    { name: 'Diesel (average biofuel blend) - DEFRA 2025', sourceActivity: 'Mobile Combustion', unit: 'litres', co2eFactor: 2.57082 }, 
+    { name: 'Natural Gas (Gross CV) - DEFRA 2025', sourceActivity: 'Stationary Combustion', unit: 'kWh', co2eFactor: 0.18296 }, 
+    { name: 'UK Grid Electricity - DEFRA 2025', sourceActivity: 'Purchased Electricity', unit: 'kWh', co2eFactor: 0.20707 }, 
+    { name: 'Primary Steel Sheet - DEFRA 2025', sourceActivity: 'Manufacturing', unit: 'tonnes', co2eFactor: 2351.0 }, 
+    { name: 'Air Travel - Long Haul - DEFRA 2025', sourceActivity: 'Business Travel', unit: 'passenger.km', co2eFactor: 0.14615 },
+    { name: 'Road Freight - Average HGV - DEFRA 2025', sourceActivity: 'Upstream Transport', unit: 'tonne.km', co2eFactor: 0.1066 },
   ];
 
   const emissionFactors = [];
@@ -73,161 +48,372 @@ async function main() {
         data: {
           ...factor,
           source: DataSource.DEFRA,
-          effectiveDate: new Date('2024-01-01'),
+          effectiveDate: new Date('2025-01-01'),
         },
       })
     );
   }
 
-  // 2. Departments (2-level hierarchy: 1 Parent, 4 Children)
+  // 2. Departments
   console.log('Creating Departments...');
   const hq = await prisma.department.create({
+    data: { name: 'Global Headquarters', code: 'HQ-001' },
+  });
+
+  const engineering = await prisma.department.create({
+    data: { name: 'Manufacturing & Engineering', code: 'ENG-001', parentDepartmentId: hq.id },
+  });
+
+  const logistics = await prisma.department.create({
+    data: { name: 'Global Logistics', code: 'LOG-001', parentDepartmentId: hq.id },
+  });
+
+  // 3. Users (Include Test users)
+  console.log('Creating Users...');
+  const passwordHash = await bcrypt.hash('password123', 10);
+
+  const admin = await prisma.user.create({
     data: {
-      name: 'Global Headquarters',
-      code: 'HQ-001',
+      name: 'Admin User',
+      email: 'admin@ecosphere.com',
+      passwordHash,
+      role: Role.Admin,
+      departmentId: hq.id,
     },
   });
 
-  const subDepartments = [];
-  const deptNames = ['Engineering', 'Marketing', 'Operations', 'Human Resources'];
-  for (let i = 0; i < 4; i++) {
-    subDepartments.push(
-      await prisma.department.create({
-        data: {
-          name: deptNames[i],
-          code: `SUB-00${i + 1}`,
-          parentDepartmentId: hq.id,
-        },
-      })
-    );
-  }
+  const employee = await prisma.user.create({
+    data: {
+      name: 'Employee User',
+      email: 'employee@ecosphere.com',
+      passwordHash,
+      role: Role.Employee,
+      departmentId: engineering.id,
+    },
+  });
 
-  const allDepartments = [hq, ...subDepartments];
+  const deptHead = await prisma.user.create({
+    data: {
+      name: 'Sarah Connor',
+      email: 'head@ecosphere.com',
+      passwordHash,
+      role: Role.DeptHead,
+      departmentId: engineering.id,
+    },
+  });
 
-  // 3. Users (30 employees distributed)
-  console.log('Creating Users...');
-  const users = [];
-  const roles = [Role.Admin, Role.ESGManager, Role.DeptHead, Role.Employee];
+  // Set head of department
+  await prisma.department.update({
+    where: { id: engineering.id },
+    data: { headUserId: deptHead.id, employeeCount: 150 },
+  });
 
-  for (let i = 0; i < 30; i++) {
-    const isHead = i < 5; // First 5 could be heads of the 5 departments
-    const userRole = isHead ? Role.DeptHead : faker.helpers.arrayElement(roles);
-    const assignedDept = allDepartments[i % allDepartments.length];
+  await prisma.department.update({
+    where: { id: hq.id },
+    data: { headUserId: admin.id, employeeCount: 50 },
+  });
+
+  // 4. Goals (Realistic Target)
+  console.log('Creating Realistic Goals...');
+  const engGoal = await prisma.environmentalGoal.create({
+    data: {
+      departmentId: engineering.id,
+      metric: 'Total Carbon Emissions (kg CO2e)',
+      targetValue: 100000, // 100,000 kg budget
+      currentValue: 0,
+      deadline: new Date('2026-12-31'),
+    },
+  });
+
+  const logGoal = await prisma.environmentalGoal.create({
+    data: {
+      departmentId: logistics.id,
+      metric: 'Total Carbon Emissions (kg CO2e)',
+      targetValue: 150000, // 150,000 kg budget
+      currentValue: 0,
+      deadline: new Date('2026-12-31'),
+    },
+  });
+
+  const hqGoal = await prisma.environmentalGoal.create({
+    data: {
+      departmentId: hq.id,
+      metric: 'Total Carbon Emissions (kg CO2e)',
+      targetValue: 50000, // 50,000 kg budget
+      currentValue: 0,
+      deadline: new Date('2026-12-31'),
+    },
+  });
+
+  // 5. Realistic Transactions
+  console.log('Creating Transactions...');
+  // Let's create transactions for Engineering that sum up to ~ 35,000 kg
+  const dieselFactor = emissionFactors.find(f => f.name.includes('Diesel'));
+  const elecFactor = emissionFactors.find(f => f.name.includes('Electricity'));
+  const steelFactor = emissionFactors.find(f => f.name.includes('Steel'));
+
+  const transactions = [];
+  
+  // Historical data over the last 30 days
+  for (let i = 0; i < 40; i++) {
+    const daysAgo = 30 - i * 0.7; // Spread over 30 days
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+
+    // Mix of Electricity and Steel
+    const isSteel = i % 3 === 0;
+    const factor = isSteel ? steelFactor : elecFactor;
+    const quantity = isSteel ? (Math.random() * 500 + 100) : (Math.random() * 5000 + 2000); // Steel tonnes vs Electricity kWh
     
-    const user = await prisma.user.create({
-      data: {
-        name: faker.person.fullName(),
-        email: faker.internet.email().toLowerCase(),
-        passwordHash: 'hashed_password_placeholder',
-        role: userRole,
-        departmentId: assignedDept.id,
-      },
-    });
-    users.push(user);
+    // Calculate CO2e
+    const co2e = quantity * factor!.co2eFactor;
 
-    // Update department head if this user is a head
-    if (isHead) {
-      await prisma.department.update({
-        where: { id: assignedDept.id },
-        data: { headUserId: user.id },
-      });
-    }
-  }
-
-  // Update employee counts
-  for (const dept of allDepartments) {
-    const count = await prisma.user.count({ where: { departmentId: dept.id } });
-    await prisma.department.update({
-      where: { id: dept.id },
-      data: { employeeCount: count },
+    transactions.push({
+      departmentId: engineering.id,
+      sourceType: isSteel ? CarbonSourceType.MANUFACTURING : CarbonSourceType.PURCHASE,
+      sourceRefId: `INV-${1000 + i}`,
+      emissionFactorId: factor!.id,
+      quantity: Number(quantity.toFixed(2)),
+      co2eCalculated: Number(co2e.toFixed(2)),
+      isAutoCalculated: true,
+      isAnomaly: false,
+      createdAt: date,
+      updatedAt: date
     });
   }
 
-  // 4. Goals, Policies, Challenges
-  console.log('Creating Goals, Policies, Challenges...');
-  for (const dept of allDepartments) {
-    await prisma.environmentalGoal.create({
-      data: {
-        departmentId: dept.id,
-        metric: 'Carbon Reduction (%)',
-        targetValue: faker.number.float({ min: 10, max: 50, fractionDigits: 1 }),
-        currentValue: faker.number.float({ min: 0, max: 20, fractionDigits: 1 }),
-        deadline: faker.date.future(),
-      },
-    });
-  }
+  // Add one obvious anomaly for the dashboard
+  const anomalyDate = new Date();
+  anomalyDate.setDate(anomalyDate.getDate() - 1);
+  transactions.push({
+    departmentId: engineering.id,
+    sourceType: CarbonSourceType.MANUFACTURING,
+    sourceRefId: `ERR-INV-9999`,
+    emissionFactorId: steelFactor!.id,
+    quantity: 5000, // Massive spike
+    co2eCalculated: 5000 * steelFactor!.co2eFactor,
+    isAutoCalculated: true,
+    isAnomaly: true,
+    createdAt: anomalyDate,
+    updatedAt: anomalyDate
+  });
 
-  for (let i = 0; i < 3; i++) {
-    await prisma.eSGPolicy.create({
-      data: {
-        title: faker.company.catchPhrase(),
-        description: faker.lorem.paragraph(),
-        category: faker.commerce.department(),
-        version: `v1.${i}`,
-        publishedAt: faker.date.recent(),
-      },
-    });
-  }
+  await prisma.carbonTransaction.createMany({
+    data: transactions
+  });
 
-  const challenges = [];
-  for (let i = 0; i < 15; i++) {
-    challenges.push(
-      await prisma.challenge.create({
-        data: {
-          title: faker.lorem.words(3),
-          categoryId: faker.helpers.arrayElement(challengeCategories).id,
-          description: faker.lorem.sentence(),
-          xp: faker.number.int({ min: 50, max: 500 }),
-          difficulty: faker.helpers.arrayElement(['Easy', 'Medium', 'Hard']),
-          deadline: faker.date.future(),
-          status: ChallengeStatus.ACTIVE,
-        },
-      })
-    );
-  }
-
-  // 5. Badges & Rewards
-  console.log('Creating Badges & Rewards...');
-  const badgesData = [
-    { name: 'Eco Starter', description: 'Complete your first challenge', unlockRuleType: UnlockRuleType.CHALLENGE_COUNT, unlockRuleValue: 1, icon: '🌱' },
-    { name: 'Carbon Ninja', description: 'Earn 1000 XP', unlockRuleType: UnlockRuleType.XP_THRESHOLD, unlockRuleValue: 1000, icon: '🥷' },
-    { name: 'Recycling Hero', description: 'Participate in 5 recycling activities', unlockRuleType: UnlockRuleType.CUSTOM, unlockRuleValue: 5, icon: '♻️' },
-    { name: 'Green Champion', description: 'Earn 5000 XP', unlockRuleType: UnlockRuleType.XP_THRESHOLD, unlockRuleValue: 5000, icon: '🏆' },
-    { name: 'Community Leader', description: 'Complete 10 CSR activities', unlockRuleType: UnlockRuleType.CHALLENGE_COUNT, unlockRuleValue: 10, icon: '🤝' },
-  ];
-  for (const badge of badgesData) {
-    await prisma.badge.create({ data: badge });
-  }
-
-  const rewardsData = [
-    { name: 'Extra PTO Day', description: 'One extra paid day off', pointsRequired: 5000, stock: 10 },
-    { name: '$50 Gift Card', description: 'Gift card for eco-friendly store', pointsRequired: 2000, stock: 50 },
-    { name: 'Company Swag', description: 'Recycled cotton t-shirt', pointsRequired: 1000, stock: 100 },
-    { name: 'Lunch with CEO', description: 'Exclusive lunch event', pointsRequired: 10000, stock: 2 },
-    { name: 'Work from anywhere week', description: 'Work remotely for a week', pointsRequired: 7500, stock: 5 },
-  ];
-  for (const reward of rewardsData) {
-    await prisma.reward.create({ data: reward });
-  }
-
-  // 6. Transactions & Participations
-  console.log('Creating Transactions & Participations...');
+  const hqTransactions = [];
+  const flightFactor = emissionFactors.find(f => f.name.includes('Air Travel'));
   for (let i = 0; i < 20; i++) {
-    const ef = faker.helpers.arrayElement(emissionFactors);
-    const quantity = faker.number.float({ min: 10, max: 1000, fractionDigits: 2 });
-    await prisma.carbonTransaction.create({
-      data: {
-        departmentId: faker.helpers.arrayElement(allDepartments).id,
-        sourceType: faker.helpers.arrayElement([CarbonSourceType.EXPENSE, CarbonSourceType.FLEET, CarbonSourceType.PURCHASE]),
-        emissionFactorId: ef.id,
-        quantity: quantity,
-        co2eCalculated: quantity * ef.co2eFactor,
-        isAutoCalculated: true,
-      },
+    const daysAgo = 30 - i * 1.5;
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+
+    const isFlight = i % 2 === 0;
+    const factor = isFlight ? flightFactor : elecFactor;
+    const quantity = isFlight ? (Math.random() * 10000 + 2000) : (Math.random() * 2000 + 500); // km vs kWh
+    
+    const co2e = quantity * factor!.co2eFactor;
+
+    hqTransactions.push({
+      departmentId: hq.id,
+      sourceType: isFlight ? CarbonSourceType.EXPENSE : CarbonSourceType.PURCHASE,
+      sourceRefId: `HQ-EXP-${100 + i}`,
+      emissionFactorId: factor!.id,
+      quantity: Number(quantity.toFixed(2)),
+      co2eCalculated: Number(co2e.toFixed(2)),
+      isAutoCalculated: true,
+      isAnomaly: false,
+      createdAt: date,
+      updatedAt: date
     });
   }
 
-  console.log('✅ Seeding completed successfully!');
+  await prisma.carbonTransaction.createMany({
+    data: hqTransactions
+  });
+
+  // Sum total emissions for Engineering and update goal
+  const engEmissions = transactions.reduce((sum, t) => sum + t.co2eCalculated, 0);
+  await prisma.environmentalGoal.update({
+    where: { id: engGoal.id },
+    data: { currentValue: engEmissions },
+  });
+
+  // Create an initial Score record for Engineering
+  const envScore = Math.max(0, Math.min(100, 100 * (1 - (engEmissions / engGoal.targetValue))));
+  await prisma.departmentScore.create({
+    data: {
+      departmentId: engineering.id,
+      environmentalScore: Number(envScore.toFixed(1)),
+      socialScore: 75.0,
+      governanceScore: 80.0,
+      totalScore: Number(((envScore * 40 + 75 * 30 + 80 * 30) / 100).toFixed(1))
+    }
+  });
+
+  const hqEmissions = hqTransactions.reduce((sum, t) => sum + t.co2eCalculated, 0);
+  await prisma.environmentalGoal.update({
+    where: { id: hqGoal.id },
+    data: { currentValue: hqEmissions },
+  });
+
+  const hqEnvScore = Math.max(0, Math.min(100, 100 * (1 - (hqEmissions / hqGoal.targetValue))));
+  await prisma.departmentScore.create({
+    data: {
+      departmentId: hq.id,
+      environmentalScore: Number(hqEnvScore.toFixed(1)),
+      socialScore: 90.0,
+      governanceScore: 85.0,
+      totalScore: Number(((hqEnvScore * 40 + 90 * 30 + 85 * 30) / 100).toFixed(1))
+    }
+  });
+
+
+  // 6. CSR Activities
+  console.log('Creating CSR Activities...');
+  await prisma.cSRActivity.createMany({
+    data: [
+      {
+        title: 'Local Park Clean-up',
+        categoryId: csrCategory.id,
+        description: 'Join us this weekend to clean up the city park. We will provide gloves and trash bags. Every little bit helps the environment!',
+        date: new Date('2026-08-15'),
+        departmentId: hq.id,
+        xp: 50
+      },
+      {
+        title: 'Tree Planting Drive',
+        categoryId: csrCategory.id,
+        description: 'A weekend-long tree planting event in collaboration with the local forestry department.',
+        date: new Date('2026-09-10'),
+        departmentId: engineering.id,
+        xp: 150
+      },
+      {
+        title: 'Recycling Workshop Webinar',
+        categoryId: csrCategory.id,
+        description: 'Attend our 1-hour webinar on advanced recycling techniques at home and in the office.',
+        date: new Date('2026-07-20'),
+        departmentId: hq.id,
+        xp: 20
+      }
+    ]
+  });
+
+  console.log('Creating Governance Data...');
+  const policy1 = await prisma.eSGPolicy.create({
+    data: {
+      title: 'Global Anti-Bribery and Corruption Policy',
+      description: 'Establishes a zero-tolerance approach to bribery and corruption.',
+      category: 'Ethics & Compliance',
+      version: '1.0',
+      publishedAt: new Date('2024-01-15')
+    }
+  });
+
+  const policy2 = await prisma.eSGPolicy.create({
+    data: {
+      title: 'Supplier Code of Conduct',
+      description: 'Minimum requirements for our suppliers regarding human rights, labor, and environmental impact.',
+      category: 'Supply Chain',
+      version: '2.1',
+      publishedAt: new Date('2024-03-01')
+    }
+  });
+
+  const policy3 = await prisma.eSGPolicy.create({
+    data: {
+      title: 'Diversity, Equity, and Inclusion Framework',
+      description: 'Guidelines to foster an inclusive workplace, ensuring equal opportunities and pay equity for all employees.',
+      category: 'Social Governance',
+      version: '1.5',
+      publishedAt: new Date('2024-05-20')
+    }
+  });
+
+  const policy4 = await prisma.eSGPolicy.create({
+    data: {
+      title: 'Data Privacy and Protection Standard',
+      description: 'Strict protocols for handling client and employee data in compliance with GDPR and CCPA.',
+      category: 'Information Security',
+      version: '3.0',
+      publishedAt: new Date('2024-06-10')
+    }
+  });
+
+  // Acknowledge policies
+  await prisma.policyAcknowledgement.create({
+    data: { policyId: policy1.id, employeeId: employee.id, acknowledgedAt: new Date() }
+  });
+  await prisma.policyAcknowledgement.create({
+    data: { policyId: policy2.id, employeeId: deptHead.id, acknowledgedAt: new Date() }
+  });
+
+  const audit1 = await prisma.audit.create({
+    data: {
+      title: 'Annual ISO 14001 Environmental Audit',
+      scope: 'North America Headquarters',
+      auditorId: admin.id,
+      dateRange: 'Q4 2024'
+    }
+  });
+
+  const audit2 = await prisma.audit.create({
+    data: {
+      title: 'Global Supply Chain Labor Audit',
+      scope: 'Tier 1 Suppliers (Asia Pacific)',
+      auditorId: admin.id,
+      dateRange: 'Q1 2025'
+    }
+  });
+
+  // Issues for Audit 1
+  await prisma.complianceIssue.create({
+    data: {
+      auditId: audit1.id,
+      severity: 'CRITICAL',
+      description: 'Fix the HVAC sensor leak in building A',
+      ownerId: deptHead.id,
+      dueDate: new Date(Date.now() - 86400000 * 5), // 5 days ago
+      isOverdue: true
+    }
+  });
+
+  await prisma.complianceIssue.create({
+    data: {
+      auditId: audit1.id,
+      severity: 'LOW',
+      description: 'Update recycling bin signage in cafeteria',
+      ownerId: employee.id,
+      dueDate: new Date(Date.now() + 86400000 * 14), // 14 days from now
+      isOverdue: false
+    }
+  });
+
+  // Issues for Audit 2
+  await prisma.complianceIssue.create({
+    data: {
+      auditId: audit2.id,
+      severity: 'HIGH',
+      description: 'Supplier X failed working hour compliance check',
+      ownerId: deptHead.id,
+      dueDate: new Date(Date.now() + 86400000 * 2), // 2 days from now
+      isOverdue: false
+    }
+  });
+
+  await prisma.complianceIssue.create({
+    data: {
+      auditId: audit2.id,
+      severity: 'MEDIUM',
+      description: 'Review updated supplier code of conduct with top 10 vendors',
+      ownerId: employee.id,
+      dueDate: new Date(Date.now() + 86400000 * 3), // 3 days from now
+      isOverdue: false
+    }
+  });
+  console.log('✅ Realistic Seeding completed successfully!');
 }
 
 main()

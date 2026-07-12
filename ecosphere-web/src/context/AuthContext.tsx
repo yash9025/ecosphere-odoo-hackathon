@@ -40,9 +40,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const token = res.data.data.accessToken;
         setAccessToken(token);
         
-        // Decoding JWT to extract basic user info for context
+        // Set auth header immediately so next request works
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+        // Decode JWT to get userId, then fetch real profile
         const payload = JSON.parse(atob(token.split('.')[1]));
-        setUser({ id: payload.userId, name: 'Welcome Back', email: '', role: payload.role, departmentId: payload.departmentId });
+
+        // Try to get real user info from the users list
+        try {
+          const usersRes = await api.get('/users');
+          const me = usersRes.data.data?.find((u: User) => u.id === payload.userId);
+          if (me) {
+            setUser(me);
+          } else {
+            setUser({ id: payload.userId, name: payload.name || 'User', email: payload.email || '', role: payload.role, departmentId: payload.departmentId });
+          }
+        } catch {
+          setUser({ id: payload.userId, name: payload.name || 'User', email: payload.email || '', role: payload.role, departmentId: payload.departmentId });
+        }
       } catch (error) {
         // Unauthenticated, perfectly fine on initial load
       } finally {

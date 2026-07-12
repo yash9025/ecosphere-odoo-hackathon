@@ -30,7 +30,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
-    const socketInstance = io('http://localhost:3000', {
+    const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3000';
+    const socketInstance = io(SOCKET_URL, {
       withCredentials: true,
       autoConnect: true,
     });
