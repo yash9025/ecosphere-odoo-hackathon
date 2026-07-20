@@ -60,7 +60,7 @@ const startDatabaseListener = async () => {
 export const initSocket = (server: HttpServer) => {
   io = new Server(server, {
     cors: {
-      origin: 'http://localhost:5173', // Vite client dev port
+      origin: ['http://localhost:5173', 'https://ecosphere-odoo-hackathon-frontend.onrender.com'], // Vite client dev port
       credentials: true
     }
   });

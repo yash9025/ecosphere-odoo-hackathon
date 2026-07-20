@@ -29,7 +29,7 @@ const httpServer = createServer(app);
 initSocket(httpServer);
 
 app.use(cors({
-  origin: 'http://localhost:5173', // Adjust this for production
+  origin: ['http://localhost:5173', 'https://ecosphere-odoo-hackathon-frontend.onrender.com'], // Adjust this for production
   credentials: true
 }));
 app.use(express.json());
